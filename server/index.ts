@@ -10,6 +10,7 @@ import { cors as corsFn } from "@elysiajs/cors";
 import { Elysia } from "elysia";
 import { authRoutes } from "./routes/auth.js";
 import { financeRoutes, resourceRoutes } from "./routes/finance.js";
+import { financeEventRoutes, publishFinanceMutation } from "./routes/finance-events.js";
 import { businessRoutes } from "./routes/business.js";
 import { subscriptionRoutes } from "./routes/subscriptions.js";
 import { webhookRoutes } from "./routes/webhook.js";
@@ -47,6 +48,9 @@ const app = new Elysia({ adapter: node() })
       `[${new Date().toISOString()}] ${request.method} ${new URL(request.url).pathname}`,
     );
   })
+  .onAfterHandle(({ request, responseValue }) => {
+    publishFinanceMutation(request, responseValue);
+  })
   .get("/api/health", () =>
     ok({
       status: "ok",
@@ -55,6 +59,7 @@ const app = new Elysia({ adapter: node() })
     }),
   )
   .use(authRoutes)
+  .use(financeEventRoutes)
   .use(financeRoutes)
   .use(businessRoutes)
   .use(subscriptionRoutes)

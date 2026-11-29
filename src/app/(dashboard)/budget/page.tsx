@@ -138,6 +138,10 @@ export default function BudgetPage() {
   const now = new Date();
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const pace = (now.getDate() / daysInMonth) * 100;
+  const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+  const remaining = totalLimit - totalSpent;
+  const perDay = remaining > 0 ? remaining / daysLeft : 0;
+  const behindPace = totalSpent / (totalLimit || 1) > pace / 100;
 
   // ── Modal helpers ────────────────────────────────────────────────────────────
 
@@ -337,20 +341,29 @@ export default function BudgetPage() {
         )}
 
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <span className="text-text-primary text-[clamp(30px,3.4vw,42px)] leading-none font-semibold tracking-tight tabular-nums">
-            {formatCurrency(totalLimit - totalSpent, true)}
-          </span>
+          <div className="min-w-0">
+            <span className="text-text-muted text-xs font-semibold">Sisa bulan ini</span>
+            <p
+              className={`text-[clamp(30px,3.4vw,42px)] leading-none font-semibold tracking-tight tabular-nums ${
+                remaining < 0 ? "text-danger" : "text-text-primary"
+              }`}
+            >
+              {remaining < 0 ? "−" : ""}
+              {formatCurrency(Math.abs(remaining), true)}
+            </p>
+          </div>
           <span
-            className={`mb-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
-              totalSpent / (totalLimit || 1) > pace / 100
-                ? "bg-warning/12 text-warning"
-                : "bg-success/12 text-success"
+            className={`mb-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+              behindPace ? "bg-warning/12 text-warning" : "bg-success/12 text-success"
             }`}
           >
-            {totalSpent / (totalLimit || 1) > pace / 100
-              ? "Lebih cepat dari jadwal"
-              : "On pace"}{" "}
-            {Math.round(totalPct)}% · hari {Math.round(pace)}%
+            <i
+              aria-hidden
+              className={`h-1.5 w-1.5 rounded-full ${behindPace ? "bg-warning" : "bg-success"}`}
+            />
+            {behindPace ? "Lebih cepat dari jadwal" : "Sesuai jadwal"}
+            <span className="opacity-60">·</span>
+            {Math.round(totalPct)}% vs hari {Math.round(pace)}%
           </span>
         </div>
 
@@ -362,35 +375,87 @@ export default function BudgetPage() {
             style={{ left: `calc(${pace}% - 1px)` }}
           />
         </div>
+        <p className="text-text-muted mt-2 text-[11px]">
+          {daysLeft} hari lagi · boleh belanja{" "}
+          <span className="text-text-secondary font-semibold tabular-nums">
+            {formatCurrency(Math.round(perDay), true)}
+          </span>{" "}
+          per hari kalau mau pas
+        </p>
 
         {/* Budget / spent / left: the three numbers behind the bar */}
         <div className="mt-5 grid grid-cols-3 gap-3">
           <div className="bg-bg-elevated rounded-xl p-3">
-            <span className="text-text-muted text-[11px] tracking-wide uppercase">Budget</span>
-            <p className="text-text-primary mt-1 text-base font-bold tabular-nums">
+            <span className="text-text-muted flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase">
+              <i aria-hidden className="bg-text-muted/50 h-1.5 w-1.5 rounded-full" />
+              Budget
+            </span>
+            <p className="text-text-primary mt-1.5 text-base font-bold tabular-nums">
               {formatCurrency(totalLimit, true)}
             </p>
           </div>
           <div className="bg-bg-elevated rounded-xl p-3">
-            <span className="text-text-muted text-[11px] tracking-wide uppercase">Terpakai</span>
+            <span className="text-text-muted flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase">
+              <i aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: getBudgetColor(totalPct) }} />
+              Terpakai
+            </span>
             <p
-              className="mt-1 text-base font-bold tabular-nums"
+              className="mt-1.5 text-base font-bold tabular-nums"
               style={{ color: getBudgetColor(totalPct) }}
             >
               {formatCurrency(totalSpent, true)}
             </p>
           </div>
           <div className="bg-bg-elevated rounded-xl p-3">
-            <span className="text-text-muted text-[11px] tracking-wide uppercase">Sisa</span>
+            <span className="text-text-muted flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase">
+              <i aria-hidden className={`h-1.5 w-1.5 rounded-full ${remaining < 0 ? "bg-danger" : "bg-success"}`} />
+              Sisa
+            </span>
             <p
-              className={`mt-1 text-base font-bold tabular-nums ${
-                totalLimit - totalSpent < 0 ? "text-danger" : "text-success"
+              className={`mt-1.5 text-base font-bold tabular-nums ${
+                remaining < 0 ? "text-danger" : "text-success"
               }`}
             >
-              {formatCurrency(Math.max(0, totalLimit - totalSpent), true)}
+              {formatCurrency(Math.max(0, remaining), true)}
             </p>
           </div>
         </div>
+
+        {/* Where the budget actually sits: one segment per category, width = share */}
+        {pager.items.length > 1 && (
+          <div className="mt-4">
+            <div
+              className="bg-bg-elevated flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full"
+              role="img"
+              aria-label="Sebaran anggaran per kategori"
+            >
+              {pager.items.map((b) => (
+                <span
+                  key={b.id}
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${Math.max(2, (b.limit / (totalLimit || 1)) * 100)}%`,
+                    background: b.color,
+                  }}
+                />
+              ))}
+            </div>
+            <div className="text-text-muted mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+              {[...pager.items]
+                .sort((a, b) => b.limit - a.limit)
+                .slice(0, 3)
+                .map((b) => (
+                  <span key={b.id} className="inline-flex items-center gap-1.5">
+                    <i aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: b.color }} />
+                    {b.category}
+                    <span className="text-text-secondary font-semibold tabular-nums">
+                      {Math.round((b.limit / (totalLimit || 1)) * 100)}%
+                    </span>
+                  </span>
+                ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ── Budget cards grid ─────────────────────────────────────────────── */}
@@ -402,22 +467,25 @@ export default function BudgetPage() {
           const isWarning = !isOverspent && pct >= 80;
 
           return (
-            <Card key={budget.id} className="group flex flex-col gap-4">
+            <Card
+              key={budget.id}
+              className="group relative flex flex-col gap-4 overflow-hidden"
+            >
+              {/* The category's own colour, carried down the card's spine */}
+              <span
+                aria-hidden
+                className="absolute inset-y-0 left-0 w-1"
+                style={{ background: budget.color }}
+              />
               {/* Card header */}
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-                    style={{
-                      backgroundColor: `${budget.color}22`,
-                      color: budget.color,
-                    }}
-                  >
-                    <DynamicIcon
-                      name={budget.categoryIcon}
-                      className="h-5 w-5"
-                    />
-                  </div>
+                  <IconTile
+                    icon={budget.categoryIcon || "Tag"}
+                    color={budget.color}
+                    size="lg"
+                    className="h-11 w-11 rounded-[13px]"
+                  />
                   <div className="min-w-0">
                     <h3 className="text-text-primary truncate text-sm font-bold">
                       {budget.category}
@@ -452,14 +520,14 @@ export default function BudgetPage() {
                 <div className="flex shrink-0 items-center gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 max-sm:[&>button]:inline-flex max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11 max-sm:[&>button]:items-center max-sm:[&>button]:justify-center">
                   <button
                     onClick={() => openEdit(budget)}
-                    className="bg-bg-elevated text-text-secondary hover:text-primary hover:bg-primary/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-lg transition-colors"
+                    className="bg-bg-elevated text-text-secondary hover:text-primary hover:bg-primary/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-md transition-colors"
                     title="Edit anggaran"
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
                   <button
                     onClick={() => deleteBudget(budget.id)}
-                    className="bg-bg-elevated text-text-secondary hover:text-danger hover:bg-danger/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-lg transition-colors"
+                    className="bg-bg-elevated text-text-secondary hover:text-danger hover:bg-danger/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-md transition-colors"
                     title="Hapus anggaran"
                   >
                     <Trash2 className="h-3 w-3" />
@@ -467,17 +535,33 @@ export default function BudgetPage() {
                 </div>
               </div>
 
-              {/* Spent / limit */}
-              <div className="flex items-baseline gap-1.5">
-                <span
-                  className="text-xl font-bold tabular-nums"
-                  style={{ color: getBudgetColor(pct) }}
-                >
-                  {formatCurrency(budget.spent, true)}
-                </span>
-                <span className="text-text-muted text-sm">
-                  / {formatCurrency(budget.limit, true)}
-                </span>
+              {/* Spent / limit, then what is left in plain words */}
+              <div>
+                <div className="flex items-baseline gap-1.5">
+                  <span
+                    className="text-xl font-bold tabular-nums"
+                    style={{ color: getBudgetColor(pct) }}
+                  >
+                    {formatCurrency(budget.spent, true)}
+                  </span>
+                  <span className="text-text-muted text-sm">
+                    / {formatCurrency(budget.limit, true)}
+                  </span>
+                </div>
+                <p className="text-text-muted mt-0.5 text-[11px]">
+                  {isOverspent ? (
+                    <span className="text-danger font-semibold">
+                      Lewat {formatCurrency(budget.spent - budget.limit, true)}
+                    </span>
+                  ) : (
+                    <>
+                      Sisa{" "}
+                      <span className="text-text-secondary font-semibold tabular-nums">
+                        {formatCurrency(budget.limit - budget.spent, true)}
+                      </span>
+                    </>
+                  )}
+                </p>
               </div>
 
               {/* Progress bar with the same pace tick as the hero */}
@@ -516,12 +600,10 @@ export default function BudgetPage() {
                 (() => {
                   const w = allWallets.find((x) => x.id === budget.walletId);
                   return w ? (
-                    <div className="-mt-1 flex items-center gap-1">
-                      <span className="text-text-muted flex items-center gap-1 text-xs">
-                        <DynamicIcon name={w.icon} className="h-3 w-3" />{" "}
-                        {w.name}
-                      </span>
-                    </div>
+                    <span className="bg-bg-elevated text-text-muted -mt-1 inline-flex w-fit items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium">
+                      <DynamicIcon name={w.icon} className="h-3 w-3" />{" "}
+                      {w.name}
+                    </span>
                   ) : null;
                 })()}
             </Card>

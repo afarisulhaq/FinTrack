@@ -1,6 +1,7 @@
 import { useAuthStore, type AuthUser } from "~/store/useAuthStore";
 import type { PageQuery } from "./pagination";
 import { parsePage } from "./page-schema";
+import { FINANCE_CLIENT_HEADER, getFinanceClientId } from "./finance-events";
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -31,11 +32,14 @@ export function getApiBaseUrl() {
 }
 
 export async function authenticatedFetch(url: string, options: RequestInit = {}) {
-  const authorization = new Headers(options.headers).get("Authorization");
+  const headers = new Headers(options.headers);
+  const authorization = headers.get("Authorization");
   const token = authorization?.startsWith("Bearer ")
     ? authorization.slice(7)
     : null;
-  const response = await fetch(url, options);
+  const clientId = token && options.method && options.method !== "GET" && getFinanceClientId();
+  if (clientId) headers.set(FINANCE_CLIENT_HEADER, clientId);
+  const response = await fetch(url, clientId ? { ...options, headers } : options);
   if (response.status === 401 && token && useAuthStore.getState().token === token) {
     useAuthStore.getState().logout();
   }

@@ -413,6 +413,39 @@ export default function CategoriesPage() {
             color="#a855f7"
           />
         </div>
+
+        {/* How much of the taxonomy is actually filled in: a master with no
+            subs is a category that will collect unsorted transactions. */}
+        {categoryPager.items.length > 0 &&
+          (() => {
+            const total = categoryPager.items.length;
+            const covered = categoryPager.items.filter(
+              (c) => c.subCategoryCount > 0,
+            ).length;
+            const pct = Math.round((covered / total) * 100);
+            return (
+              <div className="mt-4">
+                <div className="bg-bg-elevated h-1.5 w-full overflow-hidden rounded-full">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${pct}%`, background: "var(--gradient-primary)" }}
+                  />
+                </div>
+                <p className="text-text-muted mt-2 text-[11px]">
+                  <span className="text-text-secondary font-semibold tabular-nums">
+                    {covered} dari {total}
+                  </span>{" "}
+                  kategori sudah punya sub
+                  {covered < total && (
+                    <>
+                      {" "}
+                      · {total - covered} masih kosong
+                    </>
+                  )}
+                </p>
+              </div>
+            );
+          })()}
       </section>
 
       {/* ── Empty state with seed button ────────────────────────────── */}
@@ -456,7 +489,16 @@ export default function CategoriesPage() {
           {categoryPager.items.map((c) => {
             const isOpen = expanded[c.id] ?? true;
             return (
-              <Card key={c.id} padding="sm" className="overflow-hidden">
+              <Card
+                key={c.id}
+                padding="sm"
+                className="relative overflow-hidden"
+              >
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-1"
+                  style={{ background: c.color }}
+                />
                 {/* Master row */}
                 <div className="flex items-center gap-3 p-2">
                   <button
@@ -528,7 +570,7 @@ export default function CategoriesPage() {
 
                 {/* Sub-categories */}
                 {isOpen && (
-                  <div className="pr-2 pb-2 pl-14">
+                  <div className="mt-1 mr-1 mb-1 ml-3 border-l-2 pl-4" style={{ borderColor: `${c.color}33` }}>
                     {c.subCategoryCount === 0 ? (
                       <p className="text-text-muted py-2 text-[11px] italic">
                         Belum ada sub-kategori. Klik “Sub” untuk menambah.
@@ -540,7 +582,7 @@ export default function CategoriesPage() {
                         {items.map((s) => (
                             <div
                               key={s.id}
-                              className="group bg-bg-elevated/40 hover:bg-bg-elevated flex items-center gap-3 rounded-lg px-3 py-2 transition-colors"
+                              className="group bg-bg-elevated/40 hover:bg-bg-elevated flex items-center gap-3 rounded-md px-3 py-2 transition-colors"
                             >
                               <IconTile icon={s.icon} color={s.color} size="sm" />
                               <span className="text-text-primary min-w-0 flex-1 truncate text-sm font-medium">

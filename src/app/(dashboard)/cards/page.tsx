@@ -223,7 +223,7 @@ export default function CardsPage() {
                   </p>
                 </div>
                 <div
-                  className={`rounded px-2 py-0.5 text-[10px] font-bold tracking-wide ${card.type === "credit" ? "bg-white/20 text-white" : "bg-white/15 text-white/80"}`}
+                  className={`rounded px-2 py-0.5 text-[10px] font-bold tracking-wide ${card.type === "credit" ? "bg-black/30 text-white" : "bg-black/25 text-white/90"}`}
                 >
                   {card.type === "credit" ? "CREDIT" : "DEBIT"}
                 </div>
@@ -347,7 +347,7 @@ export default function CardsPage() {
                       }`}
                     >
                       <span
-                        className={`text-lg leading-none font-bold ${evt.type === "due" ? "text-warning" : "text-primary"}`}
+                        className={`text-lg leading-none font-bold ${evt.type === "due" ? "text-[color:var(--warning-on-tint)]" : "text-[color:var(--primary-on-tint)]"}`}
                       >
                         {evt.date}
                       </span>

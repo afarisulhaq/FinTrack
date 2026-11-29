@@ -152,7 +152,7 @@ export function ToastContainer() {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-[200] flex flex-col items-center gap-2 px-4 sm:right-6 sm:bottom-6 sm:left-auto sm:items-end"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[200] flex flex-col items-center gap-2 px-4 sm:right-6 sm:left-auto sm:items-end md:bottom-6"
     >
       {toasts.map((t) => (
         <ToastItem key={t.id} toast={t} />

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   LayoutDashboard,
   Wallet,
@@ -36,6 +36,8 @@ import {
   FolderTree,
   Store,
   LogOut,
+  Menu,
+  Plus,
   type LucideIcon,
 } from "lucide-react";
 import { cn, formatCurrency } from "~/lib/utils";
@@ -43,6 +45,7 @@ import { useSidebarStore } from "~/store/useSidebarStore";
 import { useAppConfigStore } from "~/store/useAppConfigStore";
 import { useAuthStore } from "~/store/useAuthStore";
 import { useSafeToSpend } from "~/lib/use-safe-to-spend";
+import styles from "./mobile-navigation.module.css";
 
 interface NavItem {
   label: string;
@@ -56,13 +59,26 @@ interface NavGroup {
   items: NavItem[];
 }
 
+const dashboard: NavItem = {
+  label: "Dashboard",
+  icon: LayoutDashboard,
+  href: "/dashboard",
+};
+const wallets: NavItem = { label: "Dompet", icon: Wallet, href: "/wallets" };
+const transactions: NavItem = {
+  label: "Transaksi",
+  icon: ArrowLeftRight,
+  href: "/transactions",
+};
+const PRIMARY_ITEMS = [dashboard, wallets, transactions];
+const PRIMARY_HREFS = new Set(PRIMARY_ITEMS.map((item) => item.href));
+const SETTINGS = { label: "Pengaturan", icon: Settings, href: "/settings" };
+
 const NAV_GROUPS: NavGroup[] = [
   {
     title: "Keuangan",
     items: [
-      { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-      { label: "Dompet", icon: Wallet, href: "/wallets" },
-      { label: "Transaksi", icon: ArrowLeftRight, href: "/transactions" },
+      ...PRIMARY_ITEMS,
       { label: "Bisnis", icon: Store, href: "/businesses" },
       { label: "Anggaran", icon: PieChart, href: "/budget" },
     ],
@@ -88,7 +104,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: "Lainnya",
+    title: "Aktivitas",
     items: [
       { label: "Transaksi Berulang", icon: Repeat2, href: "/recurring" },
       { label: "Reimbursement", icon: RefreshCw, href: "/reimbursement" },
@@ -105,6 +121,10 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+function isCurrentPath(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(href + "/");
+}
 
 const ICON_MAP: Record<string, LucideIcon> = {
   TrendingUp,
@@ -156,17 +176,17 @@ function NavLink({
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group relative flex h-11 shrink-0 items-center gap-3 rounded-[14px] px-3 text-sm font-semibold transition-colors duration-150",
+        "group relative flex min-h-11 shrink-0 items-center gap-3 rounded-[14px] px-3 py-1 text-sm font-semibold transition-colors duration-150",
         collapsed && "justify-center px-0",
         isActive
           ? "text-on-primary [background:var(--gradient-primary)] [box-shadow:0_10px_24px_-12px_var(--primary-glow)]"
           : "text-text-secondary hover:bg-bg-elevated hover:text-text-primary",
       )}
     >
-      <Icon className="h-[18px] w-[18px] shrink-0" />
+      <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
       {!collapsed && (
         <>
-          <span className="min-w-0 flex-1 truncate">{item.label}</span>
+          <span className="min-w-0 flex-1 md:truncate">{item.label}</span>
           {count ? (
             <span
               className={cn(
@@ -228,15 +248,14 @@ function SafeToSpend() {
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { collapsed, mobileOpen, toggleCollapsed, closeMobile } =
-    useSidebarStore();
+  const { collapsed, toggleCollapsed } = useSidebarStore();
   const { config } = useAppConfigStore();
   const { user, logout } = useAuthStore();
   const safe = useSafeToSpend();
   const LogoIcon = ICON_MAP[config.logoIcon] ?? TrendingUp;
 
   function isActive(href: string) {
-    return pathname === href || pathname.startsWith(href + "/");
+    return isCurrentPath(pathname, href);
   }
 
   function signOut() {
@@ -245,16 +264,11 @@ export function Sidebar() {
   }
 
   return (
-    <motion.aside
-      initial={false}
-      animate={{ x: mobileOpen ? 0 : undefined }}
+    <aside
       className={cn(
-        "text-text-primary fixed top-0 left-0 z-50 flex h-screen flex-col gap-1.5 px-3.5 pt-[18px] pb-3.5 transition-[width,transform] duration-300 ease-in-out",
+        "text-text-primary fixed top-0 left-0 z-50 hidden h-dvh flex-col gap-1.5 px-3.5 pt-[18px] pb-3.5 motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-in-out md:flex",
         "bg-surface-card [box-shadow:inset_-1px_0_0_var(--glass-rim),var(--shadow-card)]",
         collapsed ? "md:w-[76px]" : "md:w-[244px]",
-        mobileOpen
-          ? "w-72 translate-x-0"
-          : "w-72 -translate-x-full md:translate-x-0",
       )}
     >
       <div className="flex shrink-0 items-center gap-2 pr-0.5 pb-3.5 pl-1">
@@ -284,13 +298,6 @@ export function Sidebar() {
             </span>
           )}
         </Link>
-        <button
-          onClick={closeMobile}
-          className="bg-text-primary/[0.06] text-text-primary grid h-11 w-11 shrink-0 place-items-center rounded-md [box-shadow:inset_0_0_0_1px_var(--border)] md:hidden"
-          aria-label="Tutup menu"
-        >
-          <X className="h-4 w-4" />
-        </button>
         <button
           onClick={toggleCollapsed}
           className="bg-text-primary/[0.06] text-text-primary hidden h-8 w-8 shrink-0 place-items-center rounded-[10px] [box-shadow:inset_0_0_0_1px_var(--border)] hover:bg-bg-elevated md:grid"
@@ -323,17 +330,15 @@ export function Sidebar() {
                 count={
                   item.badge === "bills" ? (safe?.unpaidCount ?? 0) : undefined
                 }
-                onNavigate={closeMobile}
               />
             ))}
           </div>
         ))}
         <div className="before:bg-border relative mt-3.5 pt-2.5 before:absolute before:inset-x-3 before:top-0 before:h-px before:content-['']">
           <NavLink
-            item={{ label: "Pengaturan", icon: Settings, href: "/settings" }}
+            item={SETTINGS}
             isActive={isActive("/settings")}
             collapsed={collapsed}
-            onNavigate={closeMobile}
           />
         </div>
       </nav>
@@ -364,6 +369,210 @@ export function Sidebar() {
           </>
         )}
       </button>
-    </motion.aside>
+    </aside>
+  );
+}
+
+const mobileTab =
+  "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1 text-center text-[0.6875rem] leading-tight";
+const mobileTabActive =
+  "bg-primary/12 font-bold text-[color:var(--primary-on-tint)]";
+const mobileTabInactive =
+  "text-text-secondary font-semibold hover:bg-bg-elevated";
+
+function MobileTab({ item, pathname }: { item: NavItem; pathname: string }) {
+  const Icon = item.icon;
+  const active = isCurrentPath(pathname, item.href);
+
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(mobileTab, active ? mobileTabActive : mobileTabInactive)}
+    >
+      <Icon aria-hidden="true" size={20} strokeWidth={active ? 2.5 : 1.8} />
+      <span>{item.label}</span>
+    </Link>
+  );
+}
+
+export function MobileNavigation() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { user, logout } = useAuthStore();
+  const safe = useSafeToSpend();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  const pressedBackdrop = useRef(false);
+  const [open, setOpen] = useState(false);
+  const dialogId = useId();
+  const titleId = useId();
+  const moreActive = !PRIMARY_ITEMS.some((item) =>
+    isCurrentPath(pathname, item.href),
+  );
+
+  function close() {
+    dialog.current?.close();
+  }
+
+  useEffect(() => {
+    close();
+  }, [pathname]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    function closeOnDesktop() {
+      if (desktop.matches) close();
+    }
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  return (
+    <div className="relative z-40 shrink-0 md:hidden">
+      <nav
+        aria-label="Navigasi utama"
+        className="bg-bg-surface border-border grid grid-cols-5 items-center gap-1 border-t pt-1.5 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.375rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))]"
+      >
+        <MobileTab item={dashboard} pathname={pathname} />
+        <MobileTab item={wallets} pathname={pathname} />
+        <Link
+          href="/transactions?new=1"
+          replace={pathname === transactions.href}
+          aria-label="Tambah transaksi"
+          className="bg-primary text-on-primary hover:bg-primary-hover mx-auto grid h-12 w-12 place-items-center self-center rounded-md"
+        >
+          <Plus aria-hidden="true" size={25} />
+        </Link>
+        <MobileTab item={transactions} pathname={pathname} />
+        <button
+          type="button"
+          aria-controls={dialogId}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          className={cn(
+            mobileTab,
+            moreActive || open ? mobileTabActive : mobileTabInactive,
+          )}
+          onClick={() => {
+            dialog.current?.showModal();
+            menu.current?.scrollTo(0, 0);
+            setOpen(true);
+          }}
+        >
+          <Menu
+            aria-hidden="true"
+            size={20}
+            strokeWidth={moreActive ? 2.5 : 1.8}
+          />
+          <span>Lainnya</span>
+        </button>
+      </nav>
+
+      <dialog
+        ref={dialog}
+        id={dialogId}
+        aria-labelledby={titleId}
+        closedby="any"
+        className={cn(
+          styles.sheet,
+          "bg-bg-surface text-text-primary border-border shadow-modal fixed inset-x-0 top-auto bottom-0 m-0 max-h-[min(82dvh,44rem)] w-full max-w-none flex-col overflow-hidden overscroll-contain rounded-t-2xl border-t open:flex",
+        )}
+        onClose={() => setOpen(false)}
+        onPointerDown={(event) => {
+          const sheet = event.currentTarget;
+          pressedBackdrop.current =
+            !("closedBy" in sheet) &&
+            event.clientY < sheet.getBoundingClientRect().top;
+        }}
+        onPointerUp={(event) => {
+          if (
+            pressedBackdrop.current &&
+            event.clientY < event.currentTarget.getBoundingClientRect().top
+          ) {
+            close();
+          }
+          pressedBackdrop.current = false;
+        }}
+      >
+        <div className="border-border flex shrink-0 items-center gap-3 border-b px-4 pt-4 pb-3">
+          <span
+            aria-hidden="true"
+            className="bg-primary/12 grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-[color:var(--primary-on-tint)]"
+          >
+            {initials(user?.name)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id={titleId} className="text-base leading-tight font-bold">
+              Lainnya
+            </h2>
+            {user && (
+              <p className="text-text-secondary mt-0.5 truncate text-xs">
+                {user.name} · {roleLabel(user.role)}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-label="Tutup menu"
+            className="text-text-secondary bg-bg-elevated hover:text-text-primary grid h-11 w-11 shrink-0 place-items-center rounded-md"
+            onClick={close}
+          >
+            <X aria-hidden="true" size={19} />
+          </button>
+        </div>
+
+        <nav
+          ref={menu}
+          aria-label="Menu lainnya"
+          className="min-h-0 overflow-y-auto overscroll-contain px-4 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        >
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title} className="border-border border-b py-2">
+              <h3 className="text-text-muted px-3 pt-1 pb-1 text-xs font-bold">
+                {group.title}
+              </h3>
+              {group.items
+                .filter((item) => !PRIMARY_HREFS.has(item.href))
+                .map((item) => (
+                  <NavLink
+                    key={item.href}
+                    item={item}
+                    isActive={isCurrentPath(pathname, item.href)}
+                    collapsed={false}
+                    count={
+                      item.badge === "bills" ? safe?.unpaidCount : undefined
+                    }
+                    onNavigate={close}
+                  />
+                ))}
+            </div>
+          ))}
+          <div className="py-2">
+            <h3 className="text-text-muted px-3 pt-1 pb-1 text-xs font-bold">
+              Akun
+            </h3>
+            <NavLink
+              item={SETTINGS}
+              isActive={isCurrentPath(pathname, SETTINGS.href)}
+              collapsed={false}
+              onNavigate={close}
+            />
+            <button
+              type="button"
+              className="text-danger hover:bg-bg-elevated flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold"
+              onClick={() => {
+                close();
+                logout();
+                router.push("/login");
+              }}
+            >
+              <LogOut aria-hidden="true" size={18} />
+              Keluar
+            </button>
+          </div>
+        </nav>
+      </dialog>
+    </div>
   );
 }

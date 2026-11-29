@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Bell,
   Search,
@@ -12,17 +12,10 @@ import {
   User,
   Settings,
   LogOut,
-  Menu,
   Shield,
-  RefreshCw,
-  Loader2,
 } from "lucide-react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { cn } from "~/lib/utils";
-import { useSidebarStore } from "~/store/useSidebarStore";
 import { useAuthStore } from "~/store/useAuthStore";
-import { useFinanceStore } from "~/store/useFinanceStore";
-import { toast } from "~/components/ui/toast";
 
 interface TopbarProps {
   title: string;
@@ -41,30 +34,7 @@ function initials(name?: string) {
 function Topbar({ title, subtitle }: TopbarProps) {
   const router = useRouter();
   const [hasUnread] = useState(true);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const toggleMobile = useSidebarStore((state) => state.toggleMobile);
   const { user, logout } = useAuthStore();
-  const refreshAll = useFinanceStore((s) => s.refreshAll);
-  const lastSyncedAt = useFinanceStore((s) => s.lastSyncedAt);
-
-  // Re-render every 30s so the "last sync" relative time stays fresh
-  // without re-fetching from the server.
-  const [, force] = useState(0);
-  useEffect(() => {
-    const t = window.setInterval(() => force((n) => n + 1), 30_000);
-    return () => window.clearInterval(t);
-  }, []);
-
-  const syncLabel = (() => {
-    if (!lastSyncedAt) return "Belum sync";
-    const sec = Math.max(0, Math.floor((Date.now() - lastSyncedAt) / 1000));
-    if (sec < 5) return "Baru saja";
-    if (sec < 60) return `${sec} detik lalu`;
-    const min = Math.floor(sec / 60);
-    if (min < 60) return `${min} menit lalu`;
-    const hr = Math.floor(min / 60);
-    return `${hr} jam lalu`;
-  })();
 
   // The actual `.dark` class on <html> is set by the layout's
   // theme-init <Script> (strategy="beforeInteractive") before React
@@ -89,27 +59,8 @@ function Topbar({ title, subtitle }: TopbarProps) {
     router.push("/login");
   }
 
-  async function handleSync() {
-    if (isSyncing) return;
-    setIsSyncing(true);
-    try {
-      const ok = await refreshAll();
-      if (ok) toast.success("Data disinkronkan");
-    } finally {
-      setIsSyncing(false);
-    }
-  }
-
   return (
     <header className="glass bg-overlay backdrop-blur-xl backdrop-saturate-150 border-border/60 sticky top-0 z-30 flex h-16 items-center gap-3 border-b px-4 sm:px-6 lg:px-8">
-      <button
-        onClick={toggleMobile}
-        className="text-text-muted hover:bg-bg-elevated hover:text-text-primary flex h-11 w-11 items-center justify-center rounded-md transition-colors md:hidden"
-        aria-label="Buka menu"
-      >
-        <Menu className="h-5 w-5" />
-      </button>
-
       <div className="min-w-0 flex-1">
         <h1 className="text-text-primary truncate text-base leading-tight font-bold tracking-tight">
           {title}
@@ -135,36 +86,6 @@ function Topbar({ title, subtitle }: TopbarProps) {
       </div>
 
       <div className="flex items-center gap-1">
-        <span
-          className="text-text-muted hidden text-xs sm:inline"
-          title={
-            lastSyncedAt
-              ? `Sinkron terakhir: ${new Date(lastSyncedAt).toLocaleTimeString(
-                  "id-ID",
-                )}`
-              : "Belum pernah sinkron"
-          }
-        >
-          {syncLabel}
-        </span>
-        <button
-          onClick={handleSync}
-          disabled={isSyncing}
-          className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-md transition-colors md:h-9 md:w-9",
-            isSyncing
-              ? "text-primary bg-primary/10 cursor-wait"
-              : "text-text-muted hover:bg-bg-elevated hover:text-text-primary",
-          )}
-          aria-label="Sinkronkan data dengan server"
-          title="Sinkronkan data dengan server"
-        >
-          {isSyncing ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <RefreshCw className="h-4 w-4" />
-          )}
-        </button>
         <button
           className="text-text-muted hover:bg-bg-elevated hover:text-text-primary relative flex h-11 w-11 items-center justify-center rounded-md transition-colors md:h-9 md:w-9"
           aria-label="Notifications"

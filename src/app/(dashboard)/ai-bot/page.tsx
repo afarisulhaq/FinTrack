@@ -889,7 +889,7 @@ export default function AiBotPage() {
                       placeholder="Nomor telepon (cth. 628123456789)"
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
-                      className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 min-w-0 flex-1 rounded-lg border px-3 text-sm focus:ring-2 focus:outline-none"
+                      className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 max-sm:h-11 min-w-0 flex-1 rounded-md border px-3 text-sm focus:ring-2 focus:outline-none"
                       disabled={waConnecting}
                     />
                     <Button
@@ -928,7 +928,7 @@ export default function AiBotPage() {
               {/* Collapsible commands */}
               <button
                 onClick={() => setShowCommands((v) => !v)}
-                className="text-text-secondary hover:text-text-primary flex w-full items-center justify-between text-sm font-medium transition-colors"
+                className="text-text-secondary hover:text-text-primary flex w-full items-center justify-between text-sm font-medium transition-colors max-sm:min-h-11"
               >
                 <span>Perintah yang Didukung</span>
                 {showCommands ? (
@@ -1030,14 +1030,14 @@ export default function AiBotPage() {
                   placeholder="Bot Token dari BotFather (cth. 123456:ABC-DEF)"
                   value={tgBotToken}
                   onChange={(e) => setTgBotToken(e.target.value)}
-                  className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 w-full rounded-lg border px-3 text-sm focus:ring-2 focus:outline-none"
+                  className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 max-sm:h-11 w-full rounded-md border px-3 text-sm focus:ring-2 focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Chat ID (opsional, untuk test)"
                   value={tgChatId}
                   onChange={(e) => setTgChatId(e.target.value)}
-                  className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 w-full rounded-lg border px-3 text-sm focus:ring-2 focus:outline-none"
+                  className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 max-sm:h-11 w-full rounded-md border px-3 text-sm focus:ring-2 focus:outline-none"
                 />
                 <div className="flex gap-2">
                   <Button
@@ -1251,7 +1251,7 @@ export default function AiBotPage() {
 
             <div className="border-border bg-bg-elevated flex shrink-0 items-center gap-2 border-t px-3 py-2.5">
               <button
-                className="text-text-muted hover:bg-bg-base flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors"
+                className="text-text-muted hover:bg-bg-base flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors max-sm:h-11 max-sm:w-11"
                 type="button"
               >
                 <Camera className="h-4 w-4" />
@@ -1263,10 +1263,10 @@ export default function AiBotPage() {
                   if (event.key === "Enter") void handleSendChat();
                 }}
                 placeholder="Coba: beli kopi 25rb pakai kantong jajan"
-                className="border-border bg-bg-base text-text-primary placeholder:text-text-muted focus:border-primary/60 h-9 flex-1 rounded-full border px-4 text-sm outline-none"
+                className="border-border bg-bg-base text-text-primary placeholder:text-text-muted focus:border-primary/60 h-9 max-sm:h-11 flex-1 rounded-full border px-4 text-sm outline-none"
               />
               <button
-                className="bg-primary/20 text-primary hover:bg-primary/30 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-60"
+                className="bg-primary/20 text-primary hover:bg-primary/30 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-60 max-sm:h-11 max-sm:w-11"
                 type="button"
                 disabled={sendingChat}
                 onClick={() => void handleSendChat()}
@@ -1444,7 +1444,7 @@ export default function AiBotPage() {
             placeholder="Cari kontak..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 w-full rounded-lg border px-3 text-sm focus:ring-2 focus:outline-none"
+            className="bg-bg-surface border-border text-text-primary placeholder:text-text-muted focus:ring-primary/50 h-10 max-sm:h-11 w-full rounded-md border px-3 text-sm focus:ring-2 focus:outline-none"
           />
           <ServerListStatus {...contactPager} />
 

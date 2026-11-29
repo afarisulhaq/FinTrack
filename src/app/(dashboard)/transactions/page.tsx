@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { Suspense, useCallback, useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { WalletPicker } from "~/components/ui/wallet-select";
 import {
   Plus,
@@ -183,6 +184,21 @@ function getDateHeader(key: string): string {
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
+function NewTransactionShortcut({ onOpen }: { onOpen: () => void }) {
+  const newTransaction = useSearchParams().get("new") === "1";
+
+  useEffect(() => {
+    if (!newTransaction) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("new") !== "1") return;
+    url.searchParams.delete("new");
+    window.history.replaceState(null, "", url);
+    onOpen();
+  }, [newTransaction, onOpen]);
+
+  return null;
+}
+
 export default function TransactionsPage() {
   const wallets = useFinanceStore((s) => s.wallets);
   const categories = useFinanceStore((s) => s.categories);
@@ -273,7 +289,7 @@ export default function TransactionsPage() {
 
   // ── Form helpers ─────────────────────────────────────────────────────────────
 
-  function openModal() {
+  const openModal = useCallback(() => {
     setEditingTransaction(null);
     const firstWallet = allWallets[0];
     setForm({
@@ -285,7 +301,7 @@ export default function TransactionsPage() {
     setShowModal(true);
     setLoadingWallets(true);
     void refreshWallets().finally(() => setLoadingWallets(false));
-  }
+  }, [allWallets, refreshWallets]);
 
   function closeModal() {
     setEditingTransaction(null);
@@ -444,6 +460,9 @@ export default function TransactionsPage() {
         </Button>
       }
     >
+      <Suspense fallback={null}>
+        <NewTransactionShortcut onOpen={openModal} />
+      </Suspense>
       {/* ── Hero: what came in, what went out, what is left ─────────────── */}
       <section className="card">
         <CardHead
@@ -576,9 +595,9 @@ export default function TransactionsPage() {
           const net = pager.summary?.dayNet[dateKey] ?? 0;
           return (
             <div key={dateKey} className="space-y-2">
-              {/* Date header */}
-              <div className="flex items-center justify-between px-1">
-                <span className="text-text-secondary text-sm font-semibold">
+              {/* Date header: the day, and what it did to the balance */}
+              <div className="flex items-baseline justify-between gap-3 px-1">
+                <span className="text-text-secondary text-xs font-bold tracking-wide uppercase">
                   {getDateHeader(dateKey)}
                 </span>
                 <span
@@ -590,16 +609,21 @@ export default function TransactionsPage() {
                         : "text-text-muted"
                   }`}
                 >
-                  {net >= 0 ? "+" : ""}
-                  {formatCurrency(net, true)}
+                  {net >= 0 ? "+" : "−"}
+                  {formatCurrency(Math.abs(net), true)}
                 </span>
               </div>
 
-              {/* Transactions */}
-              <div className="space-y-2">
+              {/* One sheet per day, ruled between rows: a ledger, not a
+                  stack of cards. Ten cards read as ten objects; ten rows
+                  read as one day. */}
+              <Card padding="none" className="overflow-hidden">
+                <div className="divide-border-subtle divide-y">
                 {txList.map((tx) => (
-                  <Card key={tx.id} className="group">
-                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
+                  <div
+                    key={tx.id}
+                    className="group hover:bg-bg-elevated/40 flex flex-wrap items-center gap-2 px-4 py-3 transition-colors sm:flex-nowrap sm:gap-3"
+                  >
                       {/* Category icon: the category's own colour, used twice */}
                       <IconTile
                         icon={tx.categoryIcon}
@@ -662,9 +686,9 @@ export default function TransactionsPage() {
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </Card>
                 ))}
-              </div>
+                </div>
+              </Card>
             </div>
           );
         })}

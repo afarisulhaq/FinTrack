@@ -124,7 +124,7 @@ function Toggle({
         onChange();
       }}
       className={cn(
-        "relative inline-flex h-5 w-9 items-center rounded-full",
+        "relative inline-flex h-5 w-9 items-center rounded-full max-sm:h-11 max-sm:w-12",
         "focus-visible:ring-primary transition-colors duration-200 focus:outline-none focus-visible:ring-2",
         checked ? "bg-success" : "bg-border",
       )}
@@ -347,7 +347,7 @@ export default function RecurringPage() {
             key={tab}
             onClick={() => setActiveFilter(tab)}
             className={cn(
-              "rounded-lg px-4 py-2 text-sm font-medium transition-all duration-150 max-sm:min-h-11",
+              "rounded-md px-4 py-2 text-sm font-medium transition-all duration-150 max-sm:min-h-11",
               activeFilter === tab
                 ? "bg-primary text-on-primary shadow-sm"
                 : "bg-bg-surface border-border text-text-secondary hover:text-text-primary hover:border-primary/40 border",
@@ -458,14 +458,14 @@ export default function RecurringPage() {
                         />
                         <button
                           onClick={() => openEditModal(rt)}
-                          className="text-text-muted hover:text-primary hover:bg-primary/10 rounded-lg p-1.5 transition-colors"
+                          className="text-text-muted hover:text-primary hover:bg-primary/10 rounded-md p-1.5 transition-colors max-sm:min-h-11 max-sm:min-w-11 max-sm:p-0"
                           title="Edit"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => setConfirmDeleteId(rt.id)}
-                          className="text-text-muted hover:text-danger hover:bg-danger/10 rounded-lg p-1.5 transition-colors"
+                          className="text-text-muted hover:text-danger hover:bg-danger/10 rounded-md p-1.5 transition-colors max-sm:min-h-11 max-sm:min-w-11 max-sm:p-0"
                           title="Hapus"
                         >
                           <Trash2 className="h-4 w-4" />

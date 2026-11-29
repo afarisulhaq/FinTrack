@@ -103,7 +103,7 @@ function getBackendToken() {
 
 const financeSync = createFinanceSync();
 const bootstrapRequests = new Map<string, Promise<boolean>>();
-const manualBootstrapRequests = new Set<string>();
+const bootstrapInvalidations = new Set<string>();
 const pendingInvalidations = new Map<string, Set<string>>();
 const pendingWalletLookups = new Set<string>();
 let invalidationTimer: number | null = null;
@@ -116,9 +116,25 @@ const mutationResources: Record<string, readonly string[]> = {
   savingGoals: ["/savingGoals", "/wallets", "/analytics"],
   debts: ["/debts", "/debtContacts", "/wallets", "/analytics"],
   "split-bills": ["/splitBills", "/split-bills", "/wallets", "/analytics"],
+  businesses: ["/businesses", "/wallets", "/analytics"],
   categories: ["/categories", "/subCategories"],
   subCategories: ["/categories", "/subCategories"],
 };
+
+export function applyRemoteFinanceChange(
+  token: string,
+  resource: string,
+  method: string,
+) {
+  if (token !== getBackendToken()) return;
+  const paths = mutationResources[resource] ?? [`/${resource}`];
+  if (paths.includes("/wallets")) pendingWalletLookups.add(token);
+  if (method === "DELETE" && (resource === "categories" || resource === "subCategories")) {
+    scheduleInvalidation(token, ["/transactions", "/budgets", "/recurringTransactions"]);
+    if (resource === "categories") scheduleInvalidation(token, ["/bills"]);
+  }
+  scheduleInvalidation(token, paths);
+}
 
 function scheduleInvalidation(token: string, paths: readonly string[]) {
   if (typeof window === "undefined") return;
@@ -403,7 +419,7 @@ interface FinanceStore {
    * the merge-by-ID path. Used by the manual “Sync” button in the top
    * bar and exposed in case other surfaces want to force a refresh.
    */
-  refreshAll: (options?: { silent?: boolean }) => Promise<boolean>;
+  refreshAll: (options?: { silent?: boolean; invalidateLists?: boolean }) => Promise<boolean>;
   /**
    * Convenience: find or create a master Category by name + type.
    * Returns the resulting Category (with sub-categories) so the caller
@@ -526,7 +542,6 @@ interface FinanceStore {
    * the first fetch completes. Surfaced in the topbar so the user can
    * tell at a glance whether the data on screen is fresh.
    */
-  lastSyncedAt: number | null;
   syncError: string | null;
   dataToken: string | null;
 
@@ -558,7 +573,6 @@ export const useFinanceStore = create<FinanceStore>((set, get) => ({
   userProfile: emptyUserProfile,
   teamMembers: [],
   notificationSettings: emptyNotificationSettings,
-  lastSyncedAt: null,
   syncError: null,
   dataToken: null,
 
@@ -597,7 +611,6 @@ export const useFinanceStore = create<FinanceStore>((set, get) => ({
         ? { ...state.notificationSettings, ...data.notificationSettings }
         : state.notificationSettings,
       dataToken: token,
-      lastSyncedAt: Date.now(),
       syncError: null,
     }));
   },
@@ -1892,7 +1905,7 @@ export const useFinanceStore = create<FinanceStore>((set, get) => ({
   refreshAll: async (options) => {
     const token = getBackendToken();
     if (!token || token === "dev-fallback-token") return false;
-    if (!options?.silent) manualBootstrapRequests.add(token);
+    if (!options?.silent || options.invalidateLists) bootstrapInvalidations.add(token);
     const existing = bootstrapRequests.get(token);
     if (existing) return existing;
     const request = (async () => {
@@ -1907,7 +1920,7 @@ export const useFinanceStore = create<FinanceStore>((set, get) => ({
         )
           return false;
         get().hydrateFromBackend(data);
-        if (manualBootstrapRequests.delete(token)) invalidateServerLists("all");
+        if (bootstrapInvalidations.delete(token)) invalidateServerLists("all");
         return true;
       } catch (error) {
         console.warn("Failed to refresh all data", error);
@@ -1924,7 +1937,7 @@ export const useFinanceStore = create<FinanceStore>((set, get) => ({
         return false;
       } finally {
         bootstrapRequests.delete(token);
-        manualBootstrapRequests.delete(token);
+        bootstrapInvalidations.delete(token);
       }
     })();
     bootstrapRequests.set(token, request);

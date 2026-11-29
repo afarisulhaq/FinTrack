@@ -1,0 +1,27 @@
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: slide-in 230ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sheet[open]::backdrop {
+    animation: fade-in 170ms ease-out;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

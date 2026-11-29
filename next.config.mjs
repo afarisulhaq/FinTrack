@@ -7,6 +7,7 @@ import "./src/env.js";
 /** @type {import("next").NextConfig} */
 const config = {
   allowedDevOrigins: ["169.254.83.107:3000", "http://169.254.83.107:3000"],
+  devIndicators: false,
   serverExternalPackages: ["@prisma/client", "bcryptjs"],
   // Slim Docker image. The `.next/standalone` bundle is a self-contained
   // Node app that can be deployed without the rest of node_modules.
