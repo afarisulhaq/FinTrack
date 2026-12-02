@@ -361,7 +361,7 @@ export default function CategoriesPage() {
           title="Struktur kategori"
           subtitle="Master jadi payung transaksi dan anggaran; sub merinci jenisnya"
           action={
-            <div className="bg-bg-elevated flex w-fit gap-1 rounded-xl p-1">
+            <div role="group" aria-label="Jenis kategori" className="bg-bg-elevated flex max-w-full flex-wrap gap-1 rounded-xl p-1 sm:w-fit">
               {TABS.map((t) => {
                 const count = categoryPager.summary?.[t.key] ?? 0;
                 return (
@@ -370,13 +370,13 @@ export default function CategoriesPage() {
                     onClick={() => setTab(t.key)}
                     aria-pressed={tab === t.key}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-md px-4 py-1.5 text-sm font-medium transition-all max-sm:min-h-11",
+                      "flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors max-sm:min-h-11 max-sm:flex-auto sm:px-4",
                       tab === t.key
                         ? "bg-bg-surface text-text-primary shadow-sm"
                         : "text-text-muted hover:text-text-secondary",
                     )}
                   >
-                    <DynamicIcon name={t.icon} className="h-5 w-5" />
+                    <DynamicIcon name={t.icon} className="h-5 w-5 shrink-0" />
                     {t.label}
                     <span className="bg-bg-base text-text-muted rounded-full px-1.5 py-0.5 text-[10px]">
                       {count}
@@ -726,10 +726,10 @@ function StatTile({
 }) {
   return (
     <Card padding="sm">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <IconTile icon={icon} color={color} size="lg" className="h-10 w-10 rounded-[12px]" />
-        <div className="min-w-0">
-          <p className="text-text-muted text-[11px] tracking-wide uppercase">
+        <div className="min-w-0 flex-[1_0_min(100%,5.5rem)]">
+          <p className="text-text-muted text-[11px] tracking-wide uppercase [overflow-wrap:anywhere]">
             {label}
           </p>
           <p className="text-text-primary text-lg font-bold tabular-nums">

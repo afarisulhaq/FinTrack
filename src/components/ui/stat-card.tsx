@@ -31,30 +31,30 @@ function StatCard({
     <div
       className={cn(
         "bg-surface-card",
-        "[padding:var(--card-pad-y)_var(--card-pad-x)_var(--card-pad-x)]",
+        "[padding:var(--card-pad-y)_var(--card-pad-x)_var(--card-pad-x)] max-sm:p-3",
         "shadow-card rounded-xl [box-shadow:inset_0_0_0_1px_var(--glass-rim),var(--shadow-card)] hover:shadow-elevated transition-all duration-200 flex flex-col justify-between gap-3",
         className,
       )}
     >
       {/* Main row */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 sm:flex sm:justify-between sm:gap-3">
         {/* Text */}
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-text-muted text-[11px] font-semibold tracking-wider uppercase">
+        <div className="contents min-w-0 flex-col gap-1 sm:flex">
+          <span className="text-text-muted col-start-1 row-start-1 text-[11px] font-semibold tracking-wider uppercase [overflow-wrap:anywhere] max-sm:self-center">
             {title}
           </span>
-          <span className="text-text-primary text-2xl font-bold tracking-tight tabular-nums">
+          <span className="text-text-primary col-span-2 row-start-2 text-base font-bold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl">
             {value}
           </span>
           {subtitle && (
-            <span className="text-text-muted mt-0.5 text-xs font-normal">{subtitle}</span>
+            <span className="text-text-muted col-span-2 row-start-3 mt-0.5 text-xs font-normal [overflow-wrap:anywhere]">{subtitle}</span>
           )}
         </div>
 
         {/* Icon tile: same hue-wash + mixed-ink treatment as every other icon
             in the app, so a red wallet icon still reads as a red wallet. */}
         <span
-          className={cn("icon-tile", !iconColor && "text-primary")}
+          className={cn("icon-tile col-start-2 row-start-1", !iconColor && "text-primary")}
           style={
             iconColor
               ? ({ "--tile-hue": iconColor } as React.CSSProperties)

@@ -89,7 +89,7 @@ export function UpcomingBills({
                   </span>
                 </span>
                 <span className="text-text-primary shrink-0 text-sm font-semibold tabular-nums">
-                  {formatCurrency(bill.amount, true, currency)}
+                  {formatCurrency(bill.amount, currency)}
                 </span>
               </Link>
             );

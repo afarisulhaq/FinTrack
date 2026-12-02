@@ -90,21 +90,21 @@ export function KpiRow({
   const tiles = [
     {
       label: "Rata-rata masuk",
-      value: formatCurrency(avgIn, true, currency),
+      value: formatCurrency(avgIn, currency),
       foot: hasData ? <Delta value={inDelta} suffix=" vs bulan lalu" /> : emptyNote,
       icon: ArrowDownLeft,
       tile: "var(--tile-1)",
     },
     {
       label: "Rata-rata keluar",
-      value: formatCurrency(avgOut, true, currency),
+      value: formatCurrency(avgOut, currency),
       foot: hasData ? <Delta value={outDelta} suffix=" vs bulan lalu" /> : emptyNote,
       icon: ArrowUpRight,
       tile: "var(--tile-2)",
     },
     {
       label: "Sisa tiap bulan",
-      value: formatCurrency(keptAvg, true, currency),
+      value: formatCurrency(keptAvg, currency),
       foot: hasData ? (
         <span className="text-text-muted text-[10px] font-semibold tabular-nums">
           {keptPct}% dari pemasukan
@@ -120,7 +120,7 @@ export function KpiRow({
       value: hasData ? best.month : "-",
       foot: hasData ? (
         <span className="text-text-muted text-[10px] font-semibold tabular-nums">
-          sisa {formatCurrency(bestKept, true, currency)}
+          sisa {formatCurrency(bestKept, currency)}
         </span>
       ) : (
         emptyNote
@@ -142,7 +142,7 @@ export function KpiRow({
             <tile.icon className="h-[17px] w-[17px] shrink-0" />
             {tile.label}
           </span>
-          <span className="text-text-primary mt-2.5 text-2xl leading-[1.1] font-semibold tracking-[-0.01em]">
+          <span className="text-text-primary mt-2.5 text-lg leading-[1.1] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-2xl">
             {tile.value}
           </span>
           <span className="mt-auto flex items-end gap-2 pt-2">{tile.foot}</span>

@@ -404,7 +404,7 @@ export default function WalletsPage() {
                             {pct}%
                           </span>
                           <span className="text-text-muted tabular-nums">
-                            {formatCurrency(wallet.groupBalance, true)}
+                            {formatCurrency(wallet.groupBalance)}
                           </span>
                         </div>
                       </div>
@@ -450,7 +450,7 @@ export default function WalletsPage() {
                 {[
                   { icon: WalletIcon, hue: "var(--primary)", label: "Dompet utama", value: String(parentCount) },
                   { icon: Layers, hue: "var(--success)", label: "Kantong aktif", value: String(childCount) },
-                  { icon: Coins, hue: "var(--warning)", label: "Rata-rata per dompet", value: parentCount > 0 ? formatCurrency(Math.round(totalBalance / parentCount), true) : "0" },
+                  { icon: Coins, hue: "var(--warning)", label: "Rata-rata per dompet", value: parentCount > 0 ? formatCurrency(Math.round(totalBalance / parentCount)) : "0" },
                 ].map((row) => (
                   <div
                     key={row.label}

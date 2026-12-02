@@ -469,13 +469,13 @@ export default function TransactionsPage() {
           title="Arus bulan ini"
           subtitle={periodLabel}
           action={
-            <div className="bg-bg-elevated flex w-fit gap-1 rounded-xl p-1">
+            <div role="group" aria-label="Jenis transaksi" className="bg-bg-elevated flex max-w-full flex-wrap gap-1 rounded-xl p-1 sm:w-fit">
               {TYPE_TABS.map((t) => (
                 <button
                   key={t.key}
                   onClick={() => setTypeFilter(t.key)}
                   aria-pressed={typeFilter === t.key}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium max-sm:min-h-11 transition-colors ${
+                  className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors max-sm:min-h-11 max-sm:flex-auto sm:px-3 ${
                     typeFilter === t.key
                       ? "bg-bg-surface text-text-primary shadow-sm"
                       : "text-text-muted hover:text-text-secondary"
@@ -517,7 +517,7 @@ export default function TransactionsPage() {
 
         {/* In / out rows: the two numbers behind the net, kept visible so
             "sisa" never reads as "gaji dikurangi kopi saja". */}
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:mt-5 sm:gap-3">
           <div className="bg-success/8 border-success/20 rounded-xl border p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-success inline-flex items-center gap-1.5 text-xs font-semibold">
@@ -526,8 +526,8 @@ export default function TransactionsPage() {
               </span>
               <TrendingUp className="text-success/60 h-3.5 w-3.5" aria-hidden />
             </div>
-            <p className="text-text-primary mt-1.5 text-xl font-bold tabular-nums">
-              {formatCurrency(monthStats.income, true)}
+            <p className="text-text-primary mt-1.5 text-base font-bold tabular-nums [overflow-wrap:anywhere] sm:text-xl">
+              {formatCurrency(monthStats.income)}
             </p>
           </div>
           <div className="bg-danger/8 border-danger/20 rounded-xl border p-3.5">
@@ -538,8 +538,8 @@ export default function TransactionsPage() {
               </span>
               <TrendingDown className="text-danger/60 h-3.5 w-3.5" aria-hidden />
             </div>
-            <p className="text-text-primary mt-1.5 text-xl font-bold tabular-nums">
-              {formatCurrency(monthStats.expense, true)}
+            <p className="text-text-primary mt-1.5 text-base font-bold tabular-nums [overflow-wrap:anywhere] sm:text-xl">
+              {formatCurrency(monthStats.expense)}
             </p>
           </div>
         </div>
@@ -610,7 +610,7 @@ export default function TransactionsPage() {
                   }`}
                 >
                   {net >= 0 ? "+" : "−"}
-                  {formatCurrency(Math.abs(net), true)}
+                  {formatCurrency(Math.abs(net))}
                 </span>
               </div>
 

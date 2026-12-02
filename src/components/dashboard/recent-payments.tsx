@@ -75,7 +75,7 @@ export function RecentPayments({
                   }`}
                 >
                   {isTransfer ? "" : isIncome ? "+" : "−"}
-                  {formatCurrency(row.amount, false, currency)}
+                  {formatCurrency(row.amount, currency)}
                 </span>
               </Link>
             );

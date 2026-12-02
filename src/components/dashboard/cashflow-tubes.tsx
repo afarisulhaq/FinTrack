@@ -54,6 +54,8 @@ export function CashflowTubes({
   const peak = Math.max(1, ...visible.flatMap((row) => [row.income, row.expense]));
   const steps = axisSteps(peak);
   const top = steps[steps.length - 1] || peak;
+  const axisLabels = steps.map((step) => step.toLocaleString("id-ID"));
+  const axisWidth = Math.max(...axisLabels.map((label) => label.length));
 
   const totalIn = visible.reduce((sum, row) => sum + row.income, 0);
   const totalOut = visible.reduce((sum, row) => sum + row.expense, 0);
@@ -100,22 +102,25 @@ export function CashflowTubes({
           <div className="tubes__sum">
             <span>
               <i className="tubes__key tubes__key--in" aria-hidden />
-              Masuk <span>{formatCurrency(totalIn, true, currency)}</span>
+              Masuk <span>{formatCurrency(totalIn, currency)}</span>
             </span>
             <span>
               <i className="tubes__key tubes__key--out" aria-hidden />
-              Keluar <span>{formatCurrency(totalOut, true, currency)}</span>
+              Keluar <span>{formatCurrency(totalOut, currency)}</span>
             </span>
             <span className="tubes__kept">
-              Sisa <span>{formatCurrency(kept, true, currency)}</span>
+              Sisa <span>{formatCurrency(kept, currency)}</span>
             </span>
           </div>
 
-          <div className="tubes__plot" style={{ height: 236 }}>
+          <div
+            className="tubes__plot"
+            style={{ height: 236, paddingInlineStart: `calc(${axisWidth}ch + 0.5rem)` }}
+          >
             <div className="tubes__grid" aria-hidden>
-              {[...steps].reverse().map((step) => (
-                <div key={step}>
-                  <span>{formatCurrency(step, true, currency)}</span>
+              {[...axisLabels].reverse().map((label) => (
+                <div key={label}>
+                  <span>{label}</span>
                 </div>
               ))}
             </div>
@@ -144,7 +149,7 @@ export function CashflowTubes({
                     id={`tube-${range}-${index}`}
                     role="option"
                     aria-selected={isActive}
-                    aria-label={`${row.month}: masuk ${formatCurrency(row.income, false, currency)}, keluar ${formatCurrency(row.expense, false, currency)}`}
+                    aria-label={`${row.month}: masuk ${formatCurrency(row.income, currency)}, keluar ${formatCurrency(row.expense, currency)}`}
                     className={`tube ${isActive ? "is-hi" : ""}`}
                     onPointerEnter={() => setPicked(index)}
                     onClick={() => setPicked(index)}
@@ -171,8 +176,8 @@ export function CashflowTubes({
                           bottom: `calc(2rem + (100% - 1.625rem) * ${activeRatio.toFixed(4)})`,
                         }}
                       >
-                        <b>{formatCurrency(row.income, true, currency)}</b>
-                        <small>keluar {formatCurrency(row.expense, true, currency)}</small>
+                        <b>{formatCurrency(row.income, currency)}</b>
+                        <small>keluar {formatCurrency(row.expense, currency)}</small>
                       </div>
                     )}
                   </div>
@@ -184,7 +189,7 @@ export function CashflowTubes({
           <div className="text-text-muted mt-2 flex items-center justify-between gap-2 text-[11px] font-semibold">
             <span>
               {current
-                ? `${current.month}: masuk ${formatCurrency(current.income, true, currency)}, keluar ${formatCurrency(current.expense, true, currency)}`
+                ? `${current.month}: masuk ${formatCurrency(current.income, currency)}, keluar ${formatCurrency(current.expense, currency)}`
                 : null}
             </span>
             <Link

@@ -66,7 +66,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
         </span>
       </div>
       <p style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>
-        {item.value.toLocaleString()}
+        {item.value.toLocaleString("id-ID")}
       </p>
     </div>
   );
@@ -114,18 +114,15 @@ function ExpenseBreakdownChart({ data, height = 260 }: ExpenseBreakdownChartProp
           <div style={{ textAlign: "center" }}>
             <p
               style={{
-                fontSize: 17,
+                fontSize: "0.875rem",
+                fontVariantNumeric: "tabular-nums",
                 fontWeight: 700,
                 color: "var(--text-primary)",
                 margin: 0,
                 lineHeight: 1.1,
               }}
             >
-              {total >= 1_000_000
-                ? `${(total / 1_000_000).toFixed(1)}M`
-                : total >= 1_000
-                ? `${(total / 1_000).toFixed(0)}K`
-                : total.toLocaleString()}
+              {total.toLocaleString("id-ID", { maximumFractionDigits: 0 })}
             </p>
             <p
               style={{
@@ -211,7 +208,7 @@ function ExpenseBreakdownChart({ data, height = 260 }: ExpenseBreakdownChartProp
                   textAlign: "right",
                 }}
               >
-                {entry.value.toLocaleString()}
+                {entry.value.toLocaleString("id-ID")}
               </span>
             </div>
           );

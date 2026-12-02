@@ -219,7 +219,7 @@ function SafeToSpend() {
     ? "Menghitung sisa bulan ini…"
     : safe.unpaidCount === 0
       ? `Tidak ada tagihan tertunda, ${safe.daysLeft} hari lagi bulan ini.`
-      : `${formatCurrency(safe.committed, true, currency)} tagihan ${
+      : `${formatCurrency(safe.committed, currency)} tagihan ${
           safe.nextDueInDays === null
             ? "menunggu dibayar"
             : safe.nextDueInDays === 0
@@ -236,7 +236,7 @@ function SafeToSpend() {
         Aman dibelanjakan hari ini
       </span>
       <span className="text-primary mt-1 mb-1 block text-2xl font-semibold tracking-tight tabular-nums">
-        {safe ? formatCurrency(safe.perDay, true, currency) : "-"}
+        {safe ? formatCurrency(safe.perDay, currency) : "-"}
       </span>
       <span className="text-text-muted block text-[10px] leading-[1.35] font-semibold">
         {note}

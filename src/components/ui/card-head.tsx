@@ -22,7 +22,7 @@ export function CardHead({
         <h2 id={id}>{title}</h2>
         {subtitle ? <p>{subtitle}</p> : null}
       </div>
-      {action}
+      {action ? <div className="chead__action">{action}</div> : null}
     </div>
   );
 }

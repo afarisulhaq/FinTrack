@@ -213,7 +213,7 @@ export default function StatisticsPage() {
           <ResponsiveContainer width="100%" height={280}>
             <BarChart
               data={monthlyData}
-              margin={{ top: 4, right: 4, left: -8, bottom: 0 }}
+              margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
               barCategoryGap="30%"
               barGap={4}
             >
@@ -234,14 +234,8 @@ export default function StatisticsPage() {
                 tick={{ fill: "var(--text-muted)", fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v: number) =>
-                  v >= 1_000_000
-                    ? `${(v / 1_000_000).toFixed(1)}M`
-                    : v >= 1_000
-                      ? `${(v / 1_000).toFixed(0)}K`
-                      : String(v)
-                }
-                width={44}
+                tickFormatter={(v: number) => v.toLocaleString("id-ID")}
+                width="auto"
               />
               <Tooltip
                 content={<CustomBarTooltip />}

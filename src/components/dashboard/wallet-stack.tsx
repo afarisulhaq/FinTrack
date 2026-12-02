@@ -98,7 +98,7 @@ export function WalletStack({
               onClick={() => step(1)}
               aria-label={
                 isTop
-                  ? `${wallet.name}, saldo ${formatCurrency(wallet.balance, false, currency)}. Ketuk untuk dompet berikutnya`
+                  ? `${wallet.name}, saldo ${formatCurrency(wallet.balance, currency)}. Ketuk untuk dompet berikutnya`
                   : undefined
               }
               className="card-face absolute inset-0 flex flex-col p-5 text-left transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]"
@@ -126,10 +126,10 @@ export function WalletStack({
               </div>
 
               <span
-                className="mt-auto text-2xl font-semibold tracking-tight tabular-nums"
+                className="mt-auto text-xl font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-2xl"
                 style={{ letterSpacing: "-0.01em" }}
               >
-                {formatCurrency(wallet.balance, false, currency)}
+                {formatCurrency(wallet.balance, currency)}
               </span>
               <span
                 className="mt-1 text-[11px] font-semibold tracking-[0.14em] uppercase"

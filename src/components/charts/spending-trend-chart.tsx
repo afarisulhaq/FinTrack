@@ -76,14 +76,8 @@ function SpendingTrendChart({ data, height = 280 }: SpendingTrendChartProps) {
           className="text-text-muted"
           axisLine={false}
           tickLine={false}
-          tickFormatter={(v: number) =>
-            v >= 1_000_000
-              ? `${(v / 1_000_000).toFixed(1)}jt`
-              : v >= 1_000
-                ? `${(v / 1_000).toFixed(0)}rb`
-                : String(v)
-          }
-          width={42}
+          tickFormatter={(v: number) => v.toLocaleString("id-ID")}
+          width="auto"
         />
         <Tooltip
           content={<CustomTooltip />}

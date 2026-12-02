@@ -40,10 +40,6 @@ const selectClass =
 const incomeClass = "text-green-800 [.dark_&]:text-green-400";
 const expenseClass = "text-red-700 [.dark_&]:text-red-400";
 const percent = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 });
-const compactNumber = new Intl.NumberFormat("id-ID", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 
 function differenceClass(value: number) {
   return value < 0
@@ -178,9 +174,9 @@ function MonthlyChart({ data }: { data: BusinessDashboard }) {
               minTickGap={0}
             />
             <YAxis
-              width={46}
+              width="auto"
               tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
-              tickFormatter={(value: number) => compactNumber.format(value)}
+              tickFormatter={(value: number) => value.toLocaleString("id-ID")}
               tickLine={false}
               axisLine={false}
             />

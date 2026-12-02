@@ -322,13 +322,13 @@ export default function RecurringPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           title="Pengeluaran Bulanan"
-          value={formatCurrency(stats.monthlyExpense, true)}
+          value={formatCurrency(stats.monthlyExpense)}
           subtitle="Estimasi per bulan"
           icon={<TrendingDown className="text-danger h-5 w-5" />}
         />
         <StatCard
           title="Pemasukan Bulanan"
-          value={formatCurrency(stats.monthlyIncome, true)}
+          value={formatCurrency(stats.monthlyIncome)}
           subtitle="Estimasi per bulan"
           icon={<TrendingUp className="text-success h-5 w-5" />}
         />
@@ -435,7 +435,7 @@ export default function RecurringPage() {
                           )}
                         >
                           {rt.type === "income" ? "+" : "-"}
-                          {formatCurrency(rt.amount, true)}
+                          {formatCurrency(rt.amount)}
                         </span>
                         <span className="text-text-muted text-xs">
                           {walletName}
@@ -577,7 +577,7 @@ export default function RecurringPage() {
                             )}
                           >
                             {item.type === "income" ? "+" : "-"}
-                            {formatCurrency(item.amount, true)}
+                            {formatCurrency(item.amount)}
                           </span>
                         </div>
                       ))}
@@ -597,13 +597,13 @@ export default function RecurringPage() {
                   <div className="text-right">
                     <div className="text-text-muted text-xs">Pengeluaran</div>
                     <div className="text-danger text-sm font-bold">
-                      -{formatCurrency(stats.monthlyExpense, true)}
+                      -{formatCurrency(stats.monthlyExpense)}
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-text-muted text-xs">Pemasukan</div>
                     <div className="text-success text-sm font-bold">
-                      +{formatCurrency(stats.monthlyIncome, true)}
+                      +{formatCurrency(stats.monthlyIncome)}
                     </div>
                   </div>
                 </div>

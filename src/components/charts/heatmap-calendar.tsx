@@ -85,7 +85,7 @@ function HeatmapCalendar({ data, className }: HeatmapCalendarProps) {
   return (
     <div className={cn("select-none", className)}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h4 className="text-sm font-semibold text-text-primary">
           {monthLabel} {year}
         </h4>

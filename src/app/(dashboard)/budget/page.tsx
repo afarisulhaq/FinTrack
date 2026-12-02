@@ -309,20 +309,20 @@ export default function BudgetPage() {
           title="Total anggaran"
           subtitle={`Hari ke-${now.getDate()} dari ${daysInMonth}`}
           action={
-            <div className="bg-bg-elevated flex w-fit gap-1 rounded-xl p-1">
+            <div role="group" aria-label="Periode anggaran" className="bg-bg-elevated flex max-w-full flex-wrap gap-1 rounded-xl p-1 sm:w-fit">
               {PERIOD_TABS.map((t) => (
                 <button
                   key={t.key}
                   onClick={() => setPeriod(t.key)}
                   aria-pressed={period === t.key}
-                  className={`rounded-md px-4 py-1.5 text-sm font-medium transition-all max-sm:min-h-11 ${
+                  className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors max-sm:min-h-11 max-sm:flex-auto sm:px-4 ${
                     period === t.key
                       ? "bg-bg-surface text-text-primary shadow-sm"
                       : "text-text-muted hover:text-text-secondary"
                   }`}
                 >
                   {t.label}
-                  <span className="bg-bg-base text-text-muted ml-1.5 rounded-full px-1.5 py-0.5 text-[10px]">
+                  <span className="bg-bg-base text-text-muted rounded-full px-1.5 py-0.5 text-[10px]">
                     {pager.summary?.counts[t.key] ?? 0}
                   </span>
                 </button>
@@ -349,7 +349,7 @@ export default function BudgetPage() {
               }`}
             >
               {remaining < 0 ? "−" : ""}
-              {formatCurrency(Math.abs(remaining), true)}
+              {formatCurrency(Math.abs(remaining))}
             </p>
           </div>
           <span
@@ -378,45 +378,45 @@ export default function BudgetPage() {
         <p className="text-text-muted mt-2 text-[11px]">
           {daysLeft} hari lagi · boleh belanja{" "}
           <span className="text-text-secondary font-semibold tabular-nums">
-            {formatCurrency(Math.round(perDay), true)}
+            {formatCurrency(Math.round(perDay))}
           </span>{" "}
           per hari kalau mau pas
         </p>
 
         {/* Budget / spent / left: the three numbers behind the bar */}
-        <div className="mt-5 grid grid-cols-3 gap-3">
-          <div className="bg-bg-elevated rounded-xl p-3">
+        <div className="mt-5 grid max-[30rem]:divide-border max-[30rem]:bg-bg-elevated max-[30rem]:divide-y max-[30rem]:rounded-xl min-[30rem]:grid-cols-3 min-[30rem]:gap-2 sm:gap-3">
+          <div className="p-3 max-[30rem]:flex max-[30rem]:items-center max-[30rem]:justify-between max-[30rem]:gap-2 min-[30rem]:bg-bg-elevated min-[30rem]:rounded-xl">
             <span className="text-text-muted flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase">
               <i aria-hidden className="bg-text-muted/50 h-1.5 w-1.5 rounded-full" />
               Budget
             </span>
-            <p className="text-text-primary mt-1.5 text-base font-bold tabular-nums">
-              {formatCurrency(totalLimit, true)}
+            <p className="text-text-primary text-right text-base font-bold tabular-nums [overflow-wrap:anywhere] min-[30rem]:mt-1.5 min-[30rem]:text-left">
+              {formatCurrency(totalLimit)}
             </p>
           </div>
-          <div className="bg-bg-elevated rounded-xl p-3">
+          <div className="p-3 max-[30rem]:flex max-[30rem]:items-center max-[30rem]:justify-between max-[30rem]:gap-2 min-[30rem]:bg-bg-elevated min-[30rem]:rounded-xl">
             <span className="text-text-muted flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase">
               <i aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: getBudgetColor(totalPct) }} />
               Terpakai
             </span>
             <p
-              className="mt-1.5 text-base font-bold tabular-nums"
+              className="text-right text-base font-bold tabular-nums [overflow-wrap:anywhere] min-[30rem]:mt-1.5 min-[30rem]:text-left"
               style={{ color: getBudgetColor(totalPct) }}
             >
-              {formatCurrency(totalSpent, true)}
+              {formatCurrency(totalSpent)}
             </p>
           </div>
-          <div className="bg-bg-elevated rounded-xl p-3">
+          <div className="p-3 max-[30rem]:flex max-[30rem]:items-center max-[30rem]:justify-between max-[30rem]:gap-2 min-[30rem]:bg-bg-elevated min-[30rem]:rounded-xl">
             <span className="text-text-muted flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase">
               <i aria-hidden className={`h-1.5 w-1.5 rounded-full ${remaining < 0 ? "bg-danger" : "bg-success"}`} />
               Sisa
             </span>
             <p
-              className={`mt-1.5 text-base font-bold tabular-nums ${
+              className={`text-right text-base font-bold tabular-nums [overflow-wrap:anywhere] min-[30rem]:mt-1.5 min-[30rem]:text-left ${
                 remaining < 0 ? "text-danger" : "text-success"
               }`}
             >
-              {formatCurrency(Math.max(0, remaining), true)}
+              {formatCurrency(Math.max(0, remaining))}
             </p>
           </div>
         </div>
@@ -542,22 +542,22 @@ export default function BudgetPage() {
                     className="text-xl font-bold tabular-nums"
                     style={{ color: getBudgetColor(pct) }}
                   >
-                    {formatCurrency(budget.spent, true)}
+                    {formatCurrency(budget.spent)}
                   </span>
                   <span className="text-text-muted text-sm">
-                    / {formatCurrency(budget.limit, true)}
+                    / {formatCurrency(budget.limit)}
                   </span>
                 </div>
                 <p className="text-text-muted mt-0.5 text-[11px]">
                   {isOverspent ? (
                     <span className="text-danger font-semibold">
-                      Lewat {formatCurrency(budget.spent - budget.limit, true)}
+                      Lewat {formatCurrency(budget.spent - budget.limit)}
                     </span>
                   ) : (
                     <>
                       Sisa{" "}
                       <span className="text-text-secondary font-semibold tabular-nums">
-                        {formatCurrency(budget.limit - budget.spent, true)}
+                        {formatCurrency(budget.limit - budget.spent)}
                       </span>
                     </>
                   )}
@@ -682,7 +682,7 @@ export default function BudgetPage() {
                         </div>
                         <div className="ml-2 flex shrink-0 items-center gap-3">
                           <span className="text-text-muted tabular-nums">
-                            {formatCurrency(budget.limit, true)}
+                            {formatCurrency(budget.limit)}
                           </span>
                           <span className="text-text-primary font-semibold tabular-nums">
                             {sharePct}%

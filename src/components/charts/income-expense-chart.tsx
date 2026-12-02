@@ -78,7 +78,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
             {entry.name}:
           </span>
           <span style={{ fontSize: 12, color: "var(--text-primary)", fontWeight: 600 }}>
-            {entry.value.toLocaleString()}
+            {entry.value.toLocaleString("id-ID")}
           </span>
         </div>
       ))}
@@ -126,7 +126,7 @@ function IncomeExpenseChart({ data, height = 300 }: IncomeExpenseChartProps) {
     <ResponsiveContainer width="100%" height={height}>
       <BarChart
         data={data}
-        margin={{ top: 4, right: 4, left: -8, bottom: 0 }}
+        margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
         barCategoryGap="30%"
         barGap={4}
       >
@@ -147,14 +147,8 @@ function IncomeExpenseChart({ data, height = 300 }: IncomeExpenseChartProps) {
           tick={{ fill: "var(--text-muted)", fontSize: 11 }}
           axisLine={false}
           tickLine={false}
-          tickFormatter={(v: number) =>
-            v >= 1_000_000
-              ? `${(v / 1_000_000).toFixed(1)}M`
-              : v >= 1_000
-              ? `${(v / 1_000).toFixed(0)}K`
-              : String(v)
-          }
-          width={44}
+          tickFormatter={(v: number) => v.toLocaleString("id-ID")}
+          width="auto"
         />
         <Tooltip
           content={<CustomTooltip />}

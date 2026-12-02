@@ -56,7 +56,7 @@ export function SpendSplit({
     <section className="card flex flex-col">
       <CardHead
         title="Ke mana uang pergi"
-        subtitle={`${monthLabel} · ${formatCurrency(total, false, currency)}`}
+        subtitle={`${monthLabel} · ${formatCurrency(total, currency)}`}
       />
 
       <div className="flex h-3 gap-0.5" aria-hidden>
@@ -87,7 +87,7 @@ export function SpendSplit({
               {Math.round((row.value / total) * 100)}%
             </span>
             <b className="text-text-primary min-w-[68px] text-right tabular-nums">
-              {formatCurrency(row.value, true, currency)}
+              {formatCurrency(row.value, currency)}
             </b>
           </div>
         ))}
@@ -101,7 +101,7 @@ export function SpendSplit({
               {Math.round((restTotal / total) * 100)}%
             </span>
             <b className="min-w-[68px] text-right tabular-nums">
-              {formatCurrency(restTotal, true, currency)}
+              {formatCurrency(restTotal, currency)}
             </b>
           </div>
         )}
@@ -112,13 +112,13 @@ export function SpendSplit({
         <span>
           Dengan laju ini, {monthLabel} berakhir di sekitar{" "}
           <b className="text-text-primary tabular-nums">
-            {formatCurrency(projected, false, currency)}
+            {formatCurrency(projected, currency)}
           </b>
           {previousExpense > 0 && (
             <>
               , {previousLabel} sebesar{" "}
               <b className="text-text-primary tabular-nums">
-                {formatCurrency(previousExpense, false, currency)}
+                {formatCurrency(previousExpense, currency)}
               </b>
             </>
           )}

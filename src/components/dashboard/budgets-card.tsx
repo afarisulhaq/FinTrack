@@ -109,7 +109,7 @@ export function BudgetsCard({
               Dianggarkan
             </span>
             <span className="text-text-primary text-lg font-semibold tabular-nums">
-              {formatCurrency(totalLimit, true, currency)}
+              {formatCurrency(totalLimit, currency)}
             </span>
           </div>
 
@@ -130,7 +130,7 @@ export function BudgetsCard({
                         over ? "text-danger" : "text-text-primary"
                       }`}
                     >
-                      {formatCurrency(Math.abs(left), true, currency)}
+                      {formatCurrency(Math.abs(left), currency)}
                       <span className="text-text-muted ml-1 text-[11px] font-semibold">
                         {over ? "lebih" : "sisa"}
                       </span>
@@ -159,9 +159,9 @@ export function BudgetsCard({
                   </div>
 
                   <div className="text-text-muted flex justify-between gap-2 text-[11px] font-semibold tabular-nums">
-                    <span>{formatCurrency(budget.spent, true, currency)} terpakai</span>
+                    <span>{formatCurrency(budget.spent, currency)} terpakai</span>
                     <span>
-                      {formatCurrency(budget.limit, true, currency)} {periodNote(budget.period)}
+                      {formatCurrency(budget.limit, currency)} {periodNote(budget.period)}
                     </span>
                   </div>
                 </div>
@@ -172,7 +172,7 @@ export function BudgetsCard({
           <div className="border-border-subtle flex items-baseline justify-between gap-3 border-t pt-3">
             <span className="text-text-muted text-xs font-semibold">
               {budgets.length} kategori · terpakai{" "}
-              {formatCurrency(totalSpent, true, currency)}
+              {formatCurrency(totalSpent, currency)}
             </span>
             <span
               className={`text-xs font-semibold tabular-nums ${
@@ -180,7 +180,7 @@ export function BudgetsCard({
               }`}
             >
               {remaining < 0 ? "lewat " : "sisa "}
-              {formatCurrency(Math.abs(remaining), true, currency)}
+              {formatCurrency(Math.abs(remaining), currency)}
             </span>
           </div>
         </>

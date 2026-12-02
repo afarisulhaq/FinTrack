@@ -62,8 +62,8 @@ export function SavingGoals({
                 size="sm"
               />
               <div className="text-text-muted mt-1 flex justify-between text-[11px] font-semibold tabular-nums">
-                <span>{formatCurrency(goal.currentAmount, true, currency)}</span>
-                <span>{formatCurrency(goal.targetAmount, true, currency)}</span>
+                <span>{formatCurrency(goal.currentAmount, currency)}</span>
+                <span>{formatCurrency(goal.targetAmount, currency)}</span>
               </div>
             </div>
           ))}

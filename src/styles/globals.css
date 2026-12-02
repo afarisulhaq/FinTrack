@@ -437,6 +437,7 @@ body {
    same height from card to card. */
 .chead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.625rem;
   min-height: 2rem;
@@ -444,8 +445,19 @@ body {
 }
 
 .chead__text {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 min(100%, 12rem);
+  min-inline-size: 0;
+}
+
+.chead__action {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+@media (width < 40rem) {
+  .chead__action:has(> [role="group"]) {
+    flex-basis: 100%;
+  }
 }
 
 .chead h2 {
@@ -586,7 +598,8 @@ body {
 
 .tubes__plot {
   position: relative;
-  padding-left: 2.75rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .tubes__grid {
@@ -828,13 +841,6 @@ body {
       transparent 60%
     ),
     var(--backdrop-veil), var(--bg-base);
-}
-
-.gradient-text {
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 .positive {

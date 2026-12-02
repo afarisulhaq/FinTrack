@@ -41,9 +41,9 @@ export function NetWorthHero({
   const savingRate = income > 0 ? Math.round((saved / income) * 100) : null;
 
   const pace: PaceItem[] = [
-    { label: "Masuk", value: formatCurrency(income, true, currency), tone: "success" },
-    { label: "Keluar", value: formatCurrency(expense, true, currency), tone: "danger" },
-    { label: "Selisih", value: formatCurrency(saved, true, currency), tone: saved < 0 ? "danger" : "success" },
+    { label: "Masuk", value: formatCurrency(income, currency), tone: "success" },
+    { label: "Keluar", value: formatCurrency(expense, currency), tone: "danger" },
+    { label: "Selisih", value: formatCurrency(saved, currency), tone: saved < 0 ? "danger" : "success" },
     { label: "Transaksi", value: String(transactionCount) },
   ];
 
@@ -63,8 +63,8 @@ export function NetWorthHero({
       />
 
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-        <span className="text-text-primary text-[clamp(34px,4vw,46px)] leading-none font-semibold tracking-tight tabular-nums">
-          {formatCurrency(netWorth, false, currency)}
+        <span className="text-text-primary min-w-0 text-[clamp(30px,4vw,46px)] leading-none font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]">
+          {formatCurrency(netWorth, currency)}
         </span>
         {savingRate !== null && (
           <span
@@ -95,7 +95,7 @@ export function NetWorthHero({
             <i className="bg-primary h-2 w-2 rounded-full" aria-hidden />
             Kas
             <span className="text-text-primary tabular-nums">
-              {formatCurrency(cash, false, currency)}
+              {formatCurrency(cash, currency)}
             </span>
             <span className="tabular-nums">({cashShare}%)</span>
           </span>
@@ -103,7 +103,7 @@ export function NetWorthHero({
             <i className="bg-primary/35 h-2 w-2 rounded-full" aria-hidden />
             Portofolio
             <span className="text-text-primary tabular-nums">
-              {formatCurrency(portfolio, false, currency)}
+              {formatCurrency(portfolio, currency)}
             </span>
             <span className="tabular-nums">({100 - cashShare}%)</span>
           </span>
@@ -124,7 +124,7 @@ export function NetWorthHero({
                 {item.label}
               </small>
               <span
-                className={`mt-0.5 block text-base font-semibold tabular-nums ${
+                className={`mt-0.5 block text-base font-semibold tabular-nums [overflow-wrap:anywhere] ${
                   item.tone === "success"
                     ? "text-success"
                     : item.tone === "danger"

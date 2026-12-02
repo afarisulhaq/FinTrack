@@ -44,7 +44,7 @@ export function InsightCard({
     insights.push({
       tone: down ? "good" : "bad",
       title: `Pengeluaran ${down ? "turun" : "naik"} ${Math.abs(delta)}%`,
-      body: `${formatCurrency(currentExpense, false, currency)} sejauh ini, ${formatCurrency(previousExpense, false, currency)} pada ${previousLabel}.`,
+      body: `${formatCurrency(currentExpense, currency)} sejauh ini, ${formatCurrency(previousExpense, currency)} pada ${previousLabel}.`,
     });
   }
 
@@ -55,7 +55,7 @@ export function InsightCard({
     insights.push({
       tone: "bad",
       title: `${top.name} menyerap ${share}% pengeluaran`,
-      body: `${formatCurrency(top.value, false, currency)} dari ${formatCurrency(total, false, currency)} di ${currentLabel}.`,
+      body: `${formatCurrency(top.value, currency)} dari ${formatCurrency(total, currency)} di ${currentLabel}.`,
     });
   }
 

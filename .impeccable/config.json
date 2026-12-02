@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "src/styles/globals.css"
+        ],
+        "createdAt": "2026-12-02T10:24:49.339Z",
+        "reason": "Agent: the only detected transition belongs to the existing unused .progress-fill selector, absent from tracked consumers."
+      }
+    ]
+  }
+}
