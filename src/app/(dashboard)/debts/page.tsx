@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Check,
+  Copy,
   ChevronDown,
   ChevronUp,
   Layers,
@@ -27,7 +28,10 @@ import { WalletSelect } from "~/components/ui/wallet-select";
 import { confirm } from "~/components/ui/confirm-dialog";
 import { ProgressBar } from "~/components/ui/progress-bar";
 import { StatCard } from "~/components/ui/stat-card";
+import { toast } from "~/components/ui/toast";
 import { useFinanceStore } from "~/store/useFinanceStore";
+import { useAuthStore } from "~/store/useAuthStore";
+import { api } from "~/lib/api";
 import { daysUntil, formatCurrency, formatDate } from "~/lib/utils";
 import type { DebtContact, DebtDirection, DebtInstallment } from "~/lib/types";
 import type {
@@ -83,6 +87,8 @@ function normalizeContactName(name: string) {
 export default function DebtsPage() {
   const [debtWalletId, setDebtWalletId] = useState("");
   const [installmentWalletId, setInstallmentWalletId] = useState("");
+  const token = useAuthStore((s) => s.token);
+  const refreshWallets = useFinanceStore((s) => s.refreshWallets);
   const addDebt = useFinanceStore((s) => s.addDebt);
   const deleteDebt = useFinanceStore((s) => s.deleteDebt);
   const addDebtInstallment = useFinanceStore((s) => s.addDebtInstallment);
@@ -100,9 +106,38 @@ export default function DebtsPage() {
   );
   const [expandedDebtId, setExpandedDebtId] = useState<string | null>(null);
   const [showDebtModal, setShowDebtModal] = useState(false);
+  const [manualReminder, setManualReminder] = useState("");
   const [showInstallmentModal, setShowInstallmentModal] = useState<
     string | null
   >(null);
+  const [savingInstallment, setSavingInstallment] = useState(false);
+  const [paymentWallets, setPaymentWallets] = useState<{
+    debtId: string;
+    ids: ReadonlySet<string>;
+    error?: string;
+  } | null>(null);
+  const [retryWallets, setRetryWallets] = useState(0);
+
+  useEffect(() => {
+    if (!showInstallmentModal || !token) return;
+    const debtId = showInstallmentModal;
+    let active = true;
+    void Promise.all([
+      api.get<string[]>(`/debts/${encodeURIComponent(debtId)}/payment-wallets`, token),
+      refreshWallets(),
+    ]).then(([ids]) => {
+      if (active) setPaymentWallets({ debtId, ids: new Set(ids) });
+    }).catch((error: unknown) => {
+      if (active) setPaymentWallets({
+        debtId,
+        ids: new Set(),
+        error: error instanceof Error ? error.message : "Gagal memuat dompet pembayaran",
+      });
+    });
+    return () => { active = false; };
+  }, [showInstallmentModal, token, refreshWallets, retryWallets]);
+
+  const walletOptions = paymentWallets?.debtId === showInstallmentModal ? paymentWallets : null;
 
   const [showContactModal, setShowContactModal] = useState(false);
   const [selectedContactId, setSelectedContactId] = useState<string>("");
@@ -296,7 +331,17 @@ export default function DebtsPage() {
     { view: "installments", debtId: expandedDebtId },
   );
   const debts = debtPager.items;
-  const { totalOwe = 0, totalLent = 0, nett = 0 } = groupPager.summary ?? {};
+  const { totalOwe = 0, totalLent = 0, nett = 0, counts } = groupPager.summary ?? {};
+
+  async function copyReminder(group: DebtContactGroup) {
+    const message = `Halo ${group.personName}, mau mengingatkan bahwa masih ada sisa tagihan sebesar ${formatCurrency(group.remaining)}. Kalau sudah dibayar, kabari aku ya. Terima kasih.`;
+    try {
+      await navigator.clipboard.writeText(message);
+      toast.success("Teks tagihan disalin");
+    } catch {
+      setManualReminder(message);
+    }
+  }
 
   function handleDebtSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -369,9 +414,10 @@ export default function DebtsPage() {
     setShowDebtModal(false);
   }
 
-  function handleInstallmentSubmit(e: React.FormEvent) {
+  async function handleInstallmentSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!showInstallmentModal || !installmentForm.amount) return;
+    if (!showInstallmentModal || savingInstallment || !installmentForm.amount ||
+      !walletOptions?.ids.has(installmentWalletId)) return;
 
     const amount = Number(installmentForm.amount);
     if (!Number.isFinite(amount) || amount <= 0) return;
@@ -383,16 +429,23 @@ export default function DebtsPage() {
         : new Date().toISOString(),
       note: installmentForm.note,
     };
-    if (!installmentWalletId) return;
-    if (editingInstallmentId)
-      updateDebtInstallment(
-        showInstallmentModal,
-        editingInstallmentId,
-        installment,
-      );
-    else addDebtInstallment(showInstallmentModal, installment);
-    setEditingInstallmentId(null);
-    setInstallmentForm({ amount: "", date: "", note: "" });
+    setSavingInstallment(true);
+    try {
+      const saved = editingInstallmentId
+        ? await updateDebtInstallment(showInstallmentModal, editingInstallmentId, installment)
+        : await addDebtInstallment(showInstallmentModal, installment);
+      if (saved) {
+        setEditingInstallmentId(null);
+        setInstallmentForm({ amount: "", date: "", note: "" });
+        closeInstallment();
+      }
+    } finally {
+      setSavingInstallment(false);
+    }
+  }
+
+  function closeInstallment() {
+    setPaymentWallets(null);
     setShowInstallmentModal(null);
   }
 
@@ -457,26 +510,31 @@ export default function DebtsPage() {
         />
       </div>
 
-      <div className="flex items-center justify-between gap-4">
-        <div className="bg-bg-elevated flex gap-1 rounded-xl p-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div role="group" aria-label="Jenis catatan" className="bg-bg-elevated flex max-w-full flex-wrap gap-1 rounded-xl p-1">
           {(["owe", "lent"] as const).map((tab) => (
             <button
               key={tab}
+              type="button"
               onClick={() => setActiveTab(tab)}
-              className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+              aria-pressed={activeTab === tab}
+              aria-label={`${tab === "owe" ? "Hutang Saya" : "Piutang Saya"}${counts ? `, ${counts[tab].toLocaleString("id-ID")} catatan` : ""}`}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors max-sm:min-h-11 sm:px-4 ${
                 activeTab === tab
                   ? "bg-bg-surface text-text-primary shadow-sm"
                   : "text-text-muted hover:text-text-secondary"
               }`}
             >
               {tab === "owe" ? "Hutang Saya" : "Piutang Saya"}
-              <span className="bg-bg-base ml-2 rounded-full px-1.5 py-0.5 text-[10px]">
-                {debts.filter((d) => d.direction === tab).length}
-              </span>
+              {counts && (
+                <span className="bg-bg-base ml-2 rounded-full px-1.5 py-0.5 text-[10px]">
+                  {counts[tab].toLocaleString("id-ID")}
+                </span>
+              )}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
             variant="outline"
@@ -576,6 +634,17 @@ export default function DebtsPage() {
                       )}
                       Detail Transaksi
                     </Button>
+                    {activeTab === "lent" && group.remaining > 0 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => void copyReminder(group)}
+                      >
+                        <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+                        Salin teks tagihan
+                      </Button>
+                    )}
                     {group.personContact && (
                       <Button
                         size="sm"
@@ -867,6 +936,22 @@ export default function DebtsPage() {
       <Pagination {...groupPager} label="kelompok kontak" />
 
       <Modal
+        open={!!manualReminder}
+        onClose={() => setManualReminder("")}
+        title="Salin teks tagihan"
+        description="Akses clipboard tidak tersedia. Pilih teks di bawah, lalu salin secara manual."
+      >
+        <textarea
+          aria-label="Teks tagihan"
+          className="bg-bg-surface text-text-primary border-border w-full rounded-md border p-3 text-sm"
+          rows={5}
+          readOnly
+          value={manualReminder}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+      </Modal>
+
+      <Modal
         open={showDebtModal}
         onClose={() => setShowDebtModal(false)}
         title={
@@ -1133,19 +1218,38 @@ export default function DebtsPage() {
 
       <Modal
         open={!!showInstallmentModal}
-        onClose={() => setShowInstallmentModal(null)}
+        onClose={() => { if (!savingInstallment) closeInstallment(); }}
         title={`${editingInstallmentId ? "Edit Cicilan" : "Catat Cicilan"} - ${currentDebtForInstallment?.personName || ""}`}
       >
         <form onSubmit={handleInstallmentSubmit} className="space-y-4">
-          <WalletSelect
-            value={installmentWalletId}
-            onChange={setInstallmentWalletId}
-            label={
-              currentDebtForInstallment?.direction === "lent"
-                ? "Dompet penerima cicilan"
-                : "Dompet pembayaran"
-            }
-          />
+          {walletOptions ? (
+            walletOptions.error ? (
+              <div className="space-y-2 text-sm" role="status">
+                <p className="text-danger">{walletOptions.error}</p>
+                <Button type="button" size="sm" variant="outline" onClick={() => {
+                  setPaymentWallets(null);
+                  setRetryWallets((previous) => previous + 1);
+                }}>Muat ulang dompet</Button>
+              </div>
+            ) : walletOptions.ids.size ? (
+              <WalletSelect
+                value={installmentWalletId}
+                onChange={setInstallmentWalletId}
+                allowedIds={walletOptions.ids}
+                label={
+                  currentDebtForInstallment?.direction === "lent"
+                    ? "Dompet penerima cicilan"
+                    : "Dompet pembayaran"
+                }
+              />
+            ) : (
+              <p className="text-text-secondary text-sm" role="status">
+                Belum ada dompet Rupiah yang dapat dipakai untuk catatan ini.
+              </p>
+            )
+          ) : (
+            <p className="text-text-secondary text-sm" role="status">Memuat dompet pembayaran…</p>
+          )}
           {currentDebtForInstallment && (
             <div className="bg-bg-elevated space-y-1 rounded-lg p-3 text-xs">
               <div className="text-text-muted flex justify-between">
@@ -1200,11 +1304,12 @@ export default function DebtsPage() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => setShowInstallmentModal(null)}
+              onClick={closeInstallment}
+              disabled={savingInstallment}
             >
               Batal
             </Button>
-            <Button type="submit">
+            <Button type="submit" loading={savingInstallment} disabled={!walletOptions?.ids.has(installmentWalletId)}>
               {editingInstallmentId ? "Simpan Perubahan" : "Catat Cicilan"}
             </Button>
           </div>

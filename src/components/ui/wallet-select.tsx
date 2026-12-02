@@ -19,6 +19,7 @@ export function WalletPicker({
   emptyLabel,
   excludeId,
   currency,
+  allowedIds,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -29,6 +30,7 @@ export function WalletPicker({
   emptyLabel?: string;
   excludeId?: string;
   currency?: string;
+  allowedIds?: ReadonlySet<string>;
 }) {
   const storedWallets = useFinanceStore((state) =>
     wallets ? undefined : state.wallets,
@@ -43,14 +45,15 @@ export function WalletPicker({
     function visit(wallet: Wallet, depth: number) {
       if (
         wallet.id !== excludeId &&
-        (!currency || wallet.currency === currency)
+        (!currency || wallet.currency === currency) &&
+        (!allowedIds || allowedIds.has(wallet.id))
       )
         result.push({ wallet, depth });
       wallet.children?.forEach((child) => visit(child, depth + 1));
     }
     tree.forEach((wallet) => visit(wallet, 0));
     return result;
-  }, [tree, excludeId, currency]);
+  }, [tree, excludeId, currency, allowedIds]);
   const options = useMemo(
     () =>
       rows.map(({ wallet, depth }) => (
@@ -131,12 +134,14 @@ export function WalletSelect({
   label = "Dompet",
   excludeId,
   required = true,
+  allowedIds,
 }: {
   value: string;
   onChange: (value: string) => void;
   label?: string;
   excludeId?: string;
   required?: boolean;
+  allowedIds?: ReadonlySet<string>;
 }) {
   const id = useId();
   return (
@@ -151,6 +156,7 @@ export function WalletSelect({
         excludeId={excludeId}
         currency="IDR"
         required={required}
+        allowedIds={allowedIds}
       />
     </div>
   );

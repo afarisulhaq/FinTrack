@@ -31,13 +31,13 @@ export async function reconcileWalletEffects(
   for (const [walletId, delta] of [...deltas.entries()].sort(([a], [b]) =>
     a.localeCompare(b),
   )) {
+    if (delta === 0) continue;
     const wallet = await client.wallet.findFirst({
       where: { id: walletId, ...(userId ? { userId } : {}) },
     });
     if (!wallet) throw new Error("Dompet pembayaran tidak tersedia");
     if (wallet.currency !== "IDR")
       throw new Error("Pembayaran ini memerlukan dompet Rupiah");
-    if (delta === 0) continue;
     await client.wallet.update({
       where: { id: walletId },
       data: { balance: { increment: delta } },

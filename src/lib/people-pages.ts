@@ -11,7 +11,12 @@ export interface DebtContactGroup {
   debtCount: number;
   activeCount: number;
 }
-export interface DebtSummary { totalOwe: number; totalLent: number; nett: number; }
+export interface DebtSummary {
+  totalOwe: number;
+  totalLent: number;
+  nett: number;
+  counts?: Record<Debt["direction"], number>;
+}
 export type ContactListRow = DebtContact & { oweTotal: number; lentTotal: number; };
 export type SplitBillListRow = Omit<SplitBill, "participants"> & {
   participantCount: number;

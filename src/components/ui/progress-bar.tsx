@@ -59,11 +59,11 @@ function ProgressBar({
       >
         <div
           className={cn(
-            "h-full rounded-full transition-all duration-500 ease-out",
+            "h-full w-full origin-left rounded-full transition-transform duration-500 ease-out",
             animated && rawPct >= 80 && "animate-pulse"
           )}
           style={{
-            width: `${fillWidth}%`,
+            transform: `scaleX(${fillWidth / 100})`,
             backgroundColor: resolvedColor,
             boxShadow:
               rawPct > 0

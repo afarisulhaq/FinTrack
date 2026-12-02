@@ -471,13 +471,13 @@ interface FinanceStore {
       note?: string;
       walletId: string;
     },
-  ) => void;
+  ) => Promise<boolean>;
   settleDebt: (id: string) => void;
   updateDebtInstallment: (
     debtId: string,
     installmentId: string,
     updates: { amount: number; date: string; note?: string; walletId: string },
-  ) => void;
+  ) => Promise<boolean>;
   deleteDebtInstallment: (debtId: string, installmentId: string) => void;
 
   // ── Debt Contact Actions ───────────────────────────────────────────────────
@@ -1304,14 +1304,15 @@ export const useFinanceStore = create<FinanceStore>((set, get) => ({
     });
   },
 
-  addDebtInstallment: (debtId, installment) => {
-    void withPersist(`/debts/${debtId}/installments`, "POST", installment, {
+  addDebtInstallment: async (debtId, installment) => {
+    const result = await withPersist(`/debts/${debtId}/installments`, "POST", installment, {
       errorTitle: "Gagal menambah cicilan",
     });
+    return result.ok;
   },
 
-  updateDebtInstallment: (debtId, installmentId, changes) => {
-    void withPersist(
+  updateDebtInstallment: async (debtId, installmentId, changes) => {
+    const result = await withPersist(
       `/debts/${debtId}/installments/${installmentId}`,
       "PUT",
       changes,
@@ -1319,6 +1320,7 @@ export const useFinanceStore = create<FinanceStore>((set, get) => ({
         errorTitle: "Gagal memperbarui cicilan",
       },
     );
+    return result.ok;
   },
 
   deleteDebtInstallment: (debtId, installmentId) => {

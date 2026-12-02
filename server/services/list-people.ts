@@ -19,9 +19,14 @@ function hiddenNames(query: ListQuery): string[] {
   return names.map((name: string) => normalize(name));
 }
 function debtSummary(rows: Debt[]): DebtSummary {
-  const totalOwe = rows.filter((row) => row.direction === "owe" && !row.isSettled).reduce((sum, row) => sum + row.amount - row.paidAmount, 0);
-  const totalLent = rows.filter((row) => row.direction === "lent" && !row.isSettled).reduce((sum, row) => sum + row.amount - row.paidAmount, 0);
-  return { totalOwe, totalLent, nett: totalLent - totalOwe };
+  const counts = { owe: 0, lent: 0 };
+  const outstanding = { owe: 0, lent: 0 };
+  for (const row of rows) {
+    if (row.direction !== "owe" && row.direction !== "lent") continue;
+    counts[row.direction]++;
+    if (!row.isSettled) outstanding[row.direction] += row.amount - row.paidAmount;
+  }
+  return { totalOwe: outstanding.owe, totalLent: outstanding.lent, nett: outstanding.lent - outstanding.owe, counts };
 }
 function splitMetadata(bill: SplitBill) {
   const collected = bill.participants.filter((p) => p.paid).reduce((sum, p) => sum + p.amount, 0);
@@ -103,9 +108,6 @@ export async function listPeople(resource: string, scope: ListScope, query: List
   const owner = ownerSql(scope);
   const search = query.search?.trim() ?? "";
   if (resource === "debts") {
-    const sums = await prisma.$queryRaw<{ totalOwe: unknown; totalLent: unknown }[]>(Prisma.sql`SELECT COALESCE(sum("amount"-"paidAmount") FILTER (WHERE "direction"='owe' AND NOT "isSettled"),0) AS "totalOwe", COALESCE(sum("amount"-"paidAmount") FILTER (WHERE "direction"='lent' AND NOT "isSettled"),0) AS "totalLent" FROM "Debt" WHERE ${owner}`);
-    const totalOwe = numeric(sums[0]?.totalOwe), totalLent = numeric(sums[0]?.totalLent);
-    const summary = { totalOwe, totalLent, nett: totalLent - totalOwe };
     if (query.view === "installments") {
       if (!query.debtId) throw new PaginationError("ID utang wajib diisi");
       const exists = await prisma.debt.count({ where: { ...ownership(scope), id: query.debtId } });
@@ -113,6 +115,14 @@ export async function listPeople(resource: string, scope: ListScope, query: List
       const from = Prisma.sql`FROM "Debt" d CROSS JOIN LATERAL jsonb_array_elements(d."installments") WITH ORDINALITY AS installment(value, position) WHERE ${owner} AND d."id"=${query.debtId}`;
       return databasePage(input, async () => numeric((await prisma.$queryRaw<{ count: unknown }[]>(Prisma.sql`SELECT count(*) ${from}`))[0]?.count), async (skip, take) => (await prisma.$queryRaw<{ value: unknown }[]>(Prisma.sql`SELECT installment.value ${from} ORDER BY installment.value->>'date' DESC, installment.value->>'id', installment.position LIMIT ${take} OFFSET ${skip}`)).map((row) => row.value));
     }
+    const [totals] = await prisma.$queryRaw<{ totalOwe: unknown; totalLent: unknown; owe: bigint; lent: bigint }[]>(Prisma.sql`
+      SELECT COALESCE(sum("amount"-"paidAmount") FILTER (WHERE "direction"='owe' AND NOT "isSettled"),0) AS "totalOwe",
+        COALESCE(sum("amount"-"paidAmount") FILTER (WHERE "direction"='lent' AND NOT "isSettled"),0) AS "totalLent",
+        count(*) FILTER (WHERE "direction"='owe') AS "owe",
+        count(*) FILTER (WHERE "direction"='lent') AS "lent"
+      FROM "Debt" WHERE ${owner}`);
+    const totalOwe = numeric(totals?.totalOwe), totalLent = numeric(totals?.totalLent);
+    const summary = { totalOwe, totalLent, nett: totalLent - totalOwe, counts: { owe: numeric(totals?.owe), lent: numeric(totals?.lent) } };
     const searchFilter = !search ? Prisma.empty : query.view === "groups"
       ? Prisma.sql`AND ${normalizedName} ILIKE ${`%${normalize(search)}%`}`
       : Prisma.sql`AND ("personName" ILIKE ${`%${search}%`} OR "description" ILIKE ${`%${search}%`})`;

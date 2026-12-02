@@ -22,7 +22,7 @@ const summarySchemas: Record<string, z.ZodType<unknown>> = {
   wishlist: z.object({ totalItems: number, totalValue: number, purchasedCount: number, purchasedValue: number, counts }),
   investments: z.object({ totalValue: number, totalPL: number, totalCost: number, totalRealizedPL: number, activeCount: number, soldCount: number, brokers: z.array(text), pieData: z.array(z.object({ name: text, value: number, color: text })) }),
   categories: z.object({ expense: number, income: number, transfer: number, expenseSubs: number, incomeSubs: number }),
-  debts: z.object({ totalOwe: number, totalLent: number, nett: number }),
+  debts: z.object({ totalOwe: number, totalLent: number, nett: number, counts: z.object({ owe: number, lent: number }).optional() }),
   splitBills: z.object({ activeCount: number, totalCollected: number, totalOutstanding: number }),
   users: z.object({ total: number, totalUsers: number, activeUsers: number, newThisMonth: number, roles: counts, statuses: counts, last7: z.array(z.object({ day: text, users: number })).length(7) }),
   "market-watchlist": z.object({ symbols: z.array(text).nullable(), storage: z.enum(["database", "memory"]) }),
