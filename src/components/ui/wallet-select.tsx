@@ -3,7 +3,7 @@
 import * as Select from "@radix-ui/react-select";
 import { Check, ChevronDown, CornerDownRight } from "lucide-react";
 import { useId, useMemo } from "react";
-import { normalizeWalletTree, walletOptionLabel } from "~/lib/wallets";
+import { normalizeWalletTree } from "~/lib/wallets";
 import type { Wallet } from "~/lib/types";
 import { useFinanceStore } from "~/store/useFinanceStore";
 
@@ -40,30 +40,36 @@ export function WalletPicker({
     () => normalizeWalletTree(sourceWallets),
     [sourceWallets],
   );
-  const rows = useMemo(() => {
-    const result: { wallet: Wallet; depth: number }[] = [];
-    function visit(wallet: Wallet, depth: number) {
+  const groups = useMemo(() => tree.map((root) => {
+    const rows: { wallet: Wallet; ancestors: string[] }[] = [];
+    function visit(wallet: Wallet, ancestors: string[]) {
       if (
         wallet.id !== excludeId &&
         (!currency || wallet.currency === currency) &&
         (!allowedIds || allowedIds.has(wallet.id))
-      )
-        result.push({ wallet, depth });
-      wallet.children?.forEach((child) => visit(child, depth + 1));
+      ) {
+        rows.push({ wallet, ancestors });
+      }
+      wallet.children?.forEach((child) => visit(child, [...ancestors, wallet.name]));
     }
-    tree.forEach((wallet) => visit(wallet, 0));
-    return result;
-  }, [tree, excludeId, currency, allowedIds]);
-  const options = useMemo(
-    () =>
-      rows.map(({ wallet, depth }) => {
-        const path = walletOptionLabel(wallet, sourceWallets).split(" > ");
-        const ancestors = path.slice(0, -1);
+    visit(root, []);
+    return { root, rows };
+  }).filter(({ rows }) => rows.length > 0), [tree, excludeId, currency, allowedIds]);
+
+  const options = groups.map(({ root, rows }) => (
+    <Select.Group key={root.id}>
+      {rows[0]?.wallet.id !== root.id && (
+        <Select.Label className="text-text-secondary px-3 pt-2 pb-1 text-xs font-semibold">
+          {root.name}
+        </Select.Label>
+      )}
+      {rows.map(({ wallet, ancestors }) => {
+        const depth = ancestors.length;
         return (
           <Select.Item
             key={wallet.id}
             value={wallet.id}
-            textValue={path.join(" › ")}
+            textValue={wallet.name}
             style={{ paddingLeft: 12 + depth * 20 }}
             className="data-[highlighted]:bg-bg-elevated relative flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-md py-2 pr-8 text-sm outline-none"
           >
@@ -77,10 +83,10 @@ export function WalletPicker({
               <span className="block min-w-0 truncate">
                 {ancestors.length > 0 && (
                   <span className="text-text-muted mr-1.5 text-xs font-normal">
-                    {ancestors.join(" › ")} ›
+                    {ancestors.join(" › ")} ›{" "}
                   </span>
                 )}
-                <span className="font-medium">{path.at(-1)}</span>
+                <span className="font-medium">{wallet.name}</span>
               </span>
             </Select.ItemText>
             <Select.ItemIndicator className="absolute right-2">
@@ -88,10 +94,10 @@ export function WalletPicker({
             </Select.ItemIndicator>
           </Select.Item>
         );
-      }),
-    [rows, sourceWallets],
-  );
-  const selected = rows.find(({ wallet }) => wallet.id === value)?.wallet;
+      })}
+    </Select.Group>
+  ));
+  const selected = groups.flatMap(({ rows }) => rows).find(({ wallet }) => wallet.id === value)?.wallet;
   return (
     <Select.Root
       value={selected ? value : emptyLabel ? "__empty__" : ""}
@@ -125,7 +131,7 @@ export function WalletPicker({
               </Select.Item>
             )}
             {options}
-            {!rows.length && (
+            {!groups.length && (
               <p className="text-text-secondary px-3 py-2 text-sm">
                 Belum ada dompet yang tersedia. Tambahkan melalui menu Dompet.
               </p>

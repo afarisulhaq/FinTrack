@@ -5,7 +5,7 @@ import { WalletPicker } from "~/components/ui/wallet-select";
 import { flattenWalletTree } from "~/lib/wallets";
 
 import { useState, useMemo } from "react";
-import { Plus, Pencil, Trash2, PiggyBank, AlertTriangle } from "lucide-react";
+import { Plus, List, Pencil, Trash2, PiggyBank, AlertTriangle } from "lucide-react";
 import { DynamicIcon } from "~/components/ui/dynamic-icon";
 import { IconPicker } from "~/components/ui/icon-picker";
 import { PageWrapper } from "~/components/layout/page-wrapper";
@@ -22,8 +22,8 @@ import { Pagination } from "~/components/ui/pagination";
 import { useServerPagination } from "~/lib/use-server-pagination";
 import { ServerListStatus } from "~/components/ui/server-paginated-list";
 import { useFinanceStore } from "~/store/useFinanceStore";
-import { formatCurrency, percentage, getBudgetColor } from "~/lib/utils";
-import type { Budget, Wallet } from "~/lib/types";
+import { formatCurrency, formatDate, percentage, getBudgetColor } from "~/lib/utils";
+import type { Budget, Transaction, Wallet } from "~/lib/types";
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
@@ -106,6 +106,7 @@ export default function BudgetPage() {
 
   // ── UI state ─────────────────────────────────────────────────────────────────
   const [period, setPeriod] = useState<BudgetPeriod>("monthly");
+  const [usageBudget, setUsageBudget] = useState<Budget | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<BudgetForm>(EMPTY_FORM);
@@ -125,6 +126,10 @@ export default function BudgetPage() {
   }>("/budgets", { period }, { resource: "budgets" });
   const breakdownPager = useServerPagination<Budget>(
     "/budgets", { period, view: "breakdown" }, { resource: "budgets" },
+  );
+  const usagePager = useServerPagination<Transaction>(
+    usageBudget ? "/transactions" : null,
+    { budgetId: usageBudget?.id },
   );
   const { totalLimit, totalSpent, overspentCount } = pager.summary ?? {
     totalLimit: 0, totalSpent: 0, overspentCount: 0,
@@ -517,21 +522,32 @@ export default function BudgetPage() {
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 max-sm:[&>button]:inline-flex max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11 max-sm:[&>button]:items-center max-sm:[&>button]:justify-center">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
-                    onClick={() => openEdit(budget)}
-                    className="bg-bg-elevated text-text-secondary hover:text-primary hover:bg-primary/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-md transition-colors"
-                    title="Edit anggaran"
+                    type="button"
+                    onClick={() => setUsageBudget(budget)}
+                    aria-label={`Lihat detail pemakaian ${budget.category}`}
+                    title="Detail pemakaian"
+                    className="bg-bg-elevated text-text-secondary hover:text-primary focus-visible:ring-primary flex h-8 w-8 items-center justify-center rounded-md focus-visible:ring-2 max-sm:h-11 max-sm:w-11"
                   >
-                    <Pencil className="h-3 w-3" />
+                    <List aria-hidden="true" className="h-4 w-4" />
                   </button>
-                  <button
-                    onClick={() => deleteBudget(budget.id)}
-                    className="bg-bg-elevated text-text-secondary hover:text-danger hover:bg-danger/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-md transition-colors"
-                    title="Hapus anggaran"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 max-sm:[&>button]:inline-flex max-sm:[&>button]:min-h-11 max-sm:[&>button]:min-w-11 max-sm:[&>button]:items-center max-sm:[&>button]:justify-center">
+                    <button
+                      onClick={() => openEdit(budget)}
+                      className="bg-bg-elevated text-text-secondary hover:text-primary hover:bg-primary/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-md transition-colors"
+                      title="Edit anggaran"
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                    <button
+                      onClick={() => deleteBudget(budget.id)}
+                      className="bg-bg-elevated text-text-secondary hover:text-danger hover:bg-danger/10 flex max-sm:h-11 max-sm:w-11 h-7 w-7 items-center justify-center rounded-md transition-colors"
+                      title="Hapus anggaran"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -717,6 +733,32 @@ export default function BudgetPage() {
       )}
 
       {/* ── Add / Edit Budget Modal ────────────────────────────────────────── */}
+      <Modal
+        open={!!usageBudget}
+        onClose={() => setUsageBudget(null)}
+        title={`Pemakaian ${usageBudget?.category ?? "anggaran"}`}
+        description={usageBudget ? `Periode ${PERIOD_LABELS[usageBudget.period].toLowerCase()} berjalan` : undefined}
+      >
+        <ServerListStatus {...usagePager} />
+        {usagePager.initialized && usagePager.total === 0 && (
+          <p className="text-text-secondary text-sm">Belum ada pengeluaran untuk anggaran ini.</p>
+        )}
+        <ul className="divide-border divide-y">
+          {usagePager.items.map((transaction) => (
+            <li key={transaction.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3 text-sm">
+              <div className="min-w-0 break-words">
+                <p className="text-text-primary font-medium">{transaction.description || transaction.category}</p>
+                <p className="text-text-secondary text-xs">
+                  {[formatDate(transaction.date), transaction.walletName].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              <span className="text-text-primary font-semibold tabular-nums">{formatCurrency(transaction.amount)}</span>
+            </li>
+          ))}
+        </ul>
+        <Pagination {...usagePager} label="transaksi" />
+      </Modal>
+
       <Modal
         open={showModal}
         onClose={closeModal}

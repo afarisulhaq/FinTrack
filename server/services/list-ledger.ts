@@ -21,22 +21,25 @@ function budgetPeriodRange(period: string, now: Date) {
   return { gte: start, lt: end };
 }
 
-function currentBudgetSpent(budget: any, expenses: Array<{
+type BudgetMatch = {
   category: string;
-  categoryId: string | null;
-  subCategoryId: string | null;
-  walletId: string | null;
-  amount: number;
-}>) {
-  return expenses.reduce((sum, transaction) => {
-    const categoryMatches = budget.subCategoryId
-      ? transaction.subCategoryId === budget.subCategoryId
-      : budget.categoryId
-        ? transaction.categoryId === budget.categoryId || (!transaction.categoryId && transaction.category === budget.category)
-        : transaction.category === budget.category;
-    const walletMatches = !budget.walletId || transaction.walletId === budget.walletId;
-    return sum + (categoryMatches && walletMatches ? transaction.amount : 0);
-  }, 0);
+  categoryId?: string | null;
+  subCategoryId?: string | null;
+  walletId?: string | null;
+};
+
+function matchesBudget(budget: BudgetMatch, transaction: BudgetMatch) {
+  const categoryMatches = budget.subCategoryId
+    ? transaction.subCategoryId === budget.subCategoryId
+    : budget.categoryId
+      ? transaction.categoryId === budget.categoryId || (!transaction.categoryId && transaction.category === budget.category)
+      : transaction.category === budget.category;
+  return categoryMatches && (!budget.walletId || transaction.walletId === budget.walletId);
+}
+
+function currentBudgetSpent(budget: BudgetMatch, expenses: (BudgetMatch & { amount: number })[]) {
+  return expenses.reduce((sum, transaction) =>
+    sum + (matchesBudget(budget, transaction) ? transaction.amount : 0), 0);
 }
 
 export async function listLedger(resource: string, scope: ListScope, query: ListQuery, input: PageInput, serialize: SerializeRecord) {
@@ -50,6 +53,41 @@ export async function listLedger(resource: string, scope: ListScope, query: List
   const now = new Date();
 
   if (resource === "transactions") {
+    if (query.budgetId) {
+      if (connected) {
+        const budget = await prisma.budget.findFirst({ where: { ...own, id: query.budgetId } });
+        if (!budget) throw new PaginationError("Anggaran tidak ditemukan");
+        const category: Prisma.TransactionWhereInput = budget.subCategoryId
+          ? { subCategoryId: budget.subCategoryId }
+          : budget.categoryId
+            ? { OR: [{ categoryId: budget.categoryId }, { categoryId: null, category: budget.category }] }
+            : { category: budget.category };
+        const where: Prisma.TransactionWhereInput = {
+          ...own,
+          ...category,
+          type: "expense",
+          date: budgetPeriodRange(budget.period, now),
+          ...(budget.walletId ? { walletId: budget.walletId } : {}),
+        };
+        const page = await databasePage(input,
+          () => prisma.transaction.count({ where }),
+          (skip, take) => prisma.transaction.findMany({
+            where, skip, take, orderBy: [{ date: "desc" }, { id: "asc" }],
+          }),
+        );
+        return { ...page, items: page.items.map((row) => serialize(resource, row)) };
+      }
+      const budget = memoryRows(memory.budgets, scope).find((row) => row.id === query.budgetId);
+      if (!budget) throw new PaginationError("Anggaran tidak ditemukan");
+      const range = budgetPeriodRange(budget.period, now);
+      const rows = memoryRows(memory.transactions, scope)
+        .filter((row) => {
+          const date = new Date(row.date);
+          return row.type === "expense" && date >= range.gte && date < range.lt && matchesBudget(budget, row);
+        })
+        .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+      return pageArray(rows, input);
+    }
     let start: Date | undefined;
     let end: Date | undefined;
     if (query.month) {
