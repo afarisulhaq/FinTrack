@@ -3,7 +3,7 @@
 import * as Select from "@radix-ui/react-select";
 import { Check, ChevronDown, CornerDownRight } from "lucide-react";
 import { useId, useMemo } from "react";
-import { normalizeWalletTree } from "~/lib/wallets";
+import { normalizeWalletTree, walletOptionLabel } from "~/lib/wallets";
 import type { Wallet } from "~/lib/types";
 import { useFinanceStore } from "~/store/useFinanceStore";
 
@@ -56,31 +56,40 @@ export function WalletPicker({
   }, [tree, excludeId, currency, allowedIds]);
   const options = useMemo(
     () =>
-      rows.map(({ wallet, depth }) => (
-        <Select.Item
-          key={wallet.id}
-          value={wallet.id}
-          textValue={wallet.name}
-          style={{ paddingLeft: 12 + depth * 20 }}
-          className="data-[highlighted]:bg-bg-elevated relative flex min-h-10 cursor-pointer items-center gap-2 rounded-md py-2 pr-8 text-sm outline-none"
-        >
-          {depth > 0 && (
-            <CornerDownRight
-              aria-hidden
-              className="text-text-muted h-3.5 w-3.5 shrink-0"
-            />
-          )}
-          <Select.ItemText>
-            <span className={depth === 0 ? "font-medium" : ""}>
-              {wallet.name}
-            </span>
-          </Select.ItemText>
-          <Select.ItemIndicator className="absolute right-2">
-            <Check className="text-primary h-4 w-4" />
-          </Select.ItemIndicator>
-        </Select.Item>
-      )),
-    [rows],
+      rows.map(({ wallet, depth }) => {
+        const path = walletOptionLabel(wallet, sourceWallets).split(" > ");
+        const ancestors = path.slice(0, -1);
+        return (
+          <Select.Item
+            key={wallet.id}
+            value={wallet.id}
+            textValue={path.join(" › ")}
+            style={{ paddingLeft: 12 + depth * 20 }}
+            className="data-[highlighted]:bg-bg-elevated relative flex min-h-10 min-w-0 cursor-pointer items-center gap-2 rounded-md py-2 pr-8 text-sm outline-none"
+          >
+            {depth > 0 && (
+              <CornerDownRight
+                aria-hidden
+                className="text-text-muted h-3.5 w-3.5 shrink-0"
+              />
+            )}
+            <Select.ItemText>
+              <span className="block min-w-0 truncate">
+                {ancestors.length > 0 && (
+                  <span className="text-text-muted mr-1.5 text-xs font-normal">
+                    {ancestors.join(" › ")} ›
+                  </span>
+                )}
+                <span className="font-medium">{path.at(-1)}</span>
+              </span>
+            </Select.ItemText>
+            <Select.ItemIndicator className="absolute right-2">
+              <Check className="text-primary h-4 w-4" />
+            </Select.ItemIndicator>
+          </Select.Item>
+        );
+      }),
+    [rows, sourceWallets],
   );
   const selected = rows.find(({ wallet }) => wallet.id === value)?.wallet;
   return (
